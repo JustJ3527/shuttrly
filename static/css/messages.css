@@ -23,27 +23,27 @@
 
 /* Alert variants */
 .alert-success {
-    background-color: #d4edda;
-    color: #155724;
-    border-left: 4px solid #28a745;
+    background-color: var(--ui-success-soft);
+    color: var(--primary-800);
+    border-left: 4px solid var(--primary-default);
 }
 
 .alert-danger {
-    background-color: #f8d7da;
-    color: #721c24;
-    border-left: 4px solid #dc3545;
+    background-color: var(--ui-danger-soft);
+    color: var(--ui-danger);
+    border-left: 4px solid var(--ui-danger);
 }
 
 .alert-warning {
-    background-color: #fff3cd;
-    color: #856404;
-    border-left: 4px solid #ffc107;
+    background-color: var(--ui-warning-soft);
+    color: var(--ui-warning);
+    border-left: 4px solid var(--ui-warning);
 }
 
 .alert-info {
-    background-color: #d1ecf1;
-    color: #0c5460;
-    border-left: 4px solid #17a2b8;
+    background-color: var(--ui-info-soft);
+    color: var(--accent-800);
+    border-left: 4px solid var(--accent-default);
 }
 
 /* Close button styling */
@@ -118,6 +118,6 @@
 
 /* Focus states for accessibility */
 .alert:focus-within {
-    outline: 2px solid #007bff;
+    outline: 2px solid var(--primary-default);
     outline-offset: 2px;
 }

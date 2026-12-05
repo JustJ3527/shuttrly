@@ -200,8 +200,9 @@
                                     <!-- Gradient title using photo's dominant colors -->
                                     <!-- Change class to 'gradient-text-subtle' for a more subtle effect -->
                                     <h1 class="photo-title gradient-text" data-text="{{ photo.title|default:'Untitled' }}">{{ photo.title|default:"Untitled" }}</h1>
-                                    <h2>Colors:</h2>
-                                    <p><span style="color: {{ photo.dominant_color_1 }};">{{ photo.dominant_color_1 }}</span>, <span style="color: {{ photo.dominant_color_2 }};">{{ photo.dominant_color_2 }}</span>, <span style="color: {{ photo.dominant_color_3 }};">{{ photo.dominant_color_3 }}</span>, <span style="color: {{ photo.dominant_color_4 }};">{{ photo.dominant_color_4 }}</span>, <span style="color: {{ photo.dominant_color_5 }};">{{ photo.dominant_color_5 }}</span></p>
+                                    {% if photo.dominant_color_1 %}
+                                    <div class="photo-palette" aria-label="Dominant colors">{% if photo.dominant_color_1 %}<span class="photo-palette-swatch" style="background: {{ photo.dominant_color_1 }};" title="{{ photo.dominant_color_1 }}"></span>{% endif %}{% if photo.dominant_color_2 %}<span class="photo-palette-swatch" style="background: {{ photo.dominant_color_2 }};" title="{{ photo.dominant_color_2 }}"></span>{% endif %}{% if photo.dominant_color_3 %}<span class="photo-palette-swatch" style="background: {{ photo.dominant_color_3 }};" title="{{ photo.dominant_color_3 }}"></span>{% endif %}{% if photo.dominant_color_4 %}<span class="photo-palette-swatch" style="background: {{ photo.dominant_color_4 }};" title="{{ photo.dominant_color_4 }}"></span>{% endif %}{% if photo.dominant_color_5 %}<span class="photo-palette-swatch" style="background: {{ photo.dominant_color_5 }};" title="{{ photo.dominant_color_5 }}"></span>{% endif %}</div>
+                                    {% endif %}
                                     {% if photo.description %}
                                         <p class="photo-description">{{ photo.description }}</p>
                                     {% endif %}

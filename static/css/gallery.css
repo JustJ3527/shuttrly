@@ -1,0 +1,265 @@
+/* =============================================== */
+/* =   GALLERY (photos/gallery.html)              = */
+/* =   Uses the theme variables from base.css     = */
+/* =============================================== */
+
+.gallery-page {
+  padding-bottom: 6rem; /* room for the selection bar */
+}
+
+.gallery-page .subtitle .dot {
+  margin: 0 0.35rem;
+  opacity: 0.6;
+}
+
+/* ----- Toolbar ----- */
+
+.gallery-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.gallery-toolbar .form-select {
+  width: auto;
+  min-width: 9rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+.gallery-search {
+  position: relative;
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+.gallery-search i {
+  position: absolute;
+  left: 0.9rem;
+  color: var(--text-400);
+  pointer-events: none;
+}
+
+.gallery-search input {
+  width: 100%;
+  padding: 0.6rem 0.9rem 0.6rem 2.4rem;
+  border: 1px solid var(--background-300);
+  border-radius: 999px;
+  background: var(--background-50);
+  color: var(--text-default);
+  font-family: 'Garet', sans-serif;
+  font-size: 0.95rem;
+}
+
+.gallery-search input:focus {
+  outline: none;
+  border-color: var(--primary-default);
+  box-shadow: var(--ui-focus);
+}
+
+.gallery-clear {
+  padding: 0.5rem 0.25rem;
+}
+
+/* ----- Masonry grid (keeps each photo's ratio) ----- */
+
+.gallery-grid {
+  columns: 210px;
+  column-gap: 0.9rem;
+}
+
+.gallery-item {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0 0 0.9rem;
+  break-inside: avoid;
+  border-radius: var(--border-radius-md, 1rem);
+  overflow: hidden;
+  background: var(--background-200);
+  cursor: pointer;
+  isolation: isolate;
+  outline: none;
+}
+
+.gallery-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.gallery-item:hover img,
+.gallery-item:focus-visible img {
+  transform: scale(1.03);
+}
+
+.gallery-item:focus-visible {
+  box-shadow: 0 0 0 3px var(--primary-default);
+}
+
+/* Caption on hover */
+.gallery-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 2.5rem 0.9rem 0.8rem;
+  background: linear-gradient(to top, hsl(80 10% 5% / 70%), transparent);
+  color: #fff;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.gallery-item:hover .gallery-caption,
+.gallery-item:focus-visible .gallery-caption {
+  opacity: 1;
+  transform: none;
+}
+
+.gallery-caption-title {
+  font-weight: bold;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gallery-caption-meta {
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+/* Small badges (private, RAW) */
+.gallery-badges {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.gallery-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: hsl(80 10% 5% / 45%);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: bold;
+  letter-spacing: 0.03em;
+}
+
+/* ----- Select mode ----- */
+
+.gallery-check {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: hsl(80 10% 5% / 25%);
+  color: transparent;
+  font-size: 0.75rem;
+  z-index: 2;
+}
+
+.gallery-page.is-selecting .gallery-check {
+  display: flex;
+}
+
+.gallery-page.is-selecting .gallery-item img {
+  transform: none;
+}
+
+.gallery-page.is-selecting .gallery-caption {
+  display: none;
+}
+
+.gallery-item.is-selected .gallery-check {
+  background: var(--primary-default);
+  border-color: var(--primary-default);
+  color: #fff;
+}
+
+.gallery-item.is-selected img {
+  transform: scale(0.92) !important;
+  border-radius: calc(var(--border-radius-md, 1rem) - 0.25rem);
+}
+
+.gallery-item.is-selected {
+  background: var(--ui-success-soft);
+}
+
+#gallery-select-toggle.active {
+  background: var(--primary-default);
+  color: #fff;
+}
+
+/* Bottom bar with the bulk actions */
+.gallery-selection-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1.25rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--background-200);
+  border-radius: var(--border-radius-md, 1rem);
+  background: var(--background-50);
+  box-shadow: var(--ui-shadow);
+}
+
+.gallery-selection-bar[hidden] {
+  display: none;
+}
+
+.gallery-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+@media (max-width: 768px) {
+  .gallery-grid {
+    columns: 2;
+    column-gap: 0.5rem;
+  }
+
+  .gallery-item {
+    margin-bottom: 0.5rem;
+    border-radius: 0.6rem;
+  }
+
+  .gallery-caption {
+    display: none;
+  }
+
+  .gallery-toolbar .form-select {
+    flex: 1 1 40%;
+  }
+}

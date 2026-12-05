@@ -14,6 +14,7 @@ class UsersProfileManager {
 
     init() {
         this.initBannerDropdown();
+        this.initShareButton();
         this.initFollowButtons();
         this.initSocialStatsModal();
         this.initProfileTabs();
@@ -46,6 +47,8 @@ class UsersProfileManager {
             const dropdownItems = dropdownMenu.querySelectorAll('.dropdown-item');
             dropdownItems.forEach(item => {
                 item.addEventListener('click', (e) => {
+                    // Items wrapped in a link (e.g. Banner Settings) just navigate
+                    if (item.closest('a')) return;
                     e.preventDefault();
                     const action = item.getAttribute('data-action');
                     this.handleDropdownAction(action);
@@ -70,14 +73,79 @@ class UsersProfileManager {
                 // Add report user functionality here
                 break;
             case 'share':
-                console.log('Share profile action');
-                // Add share profile functionality here
+                this.shareProfile();
                 break;
             case 'settings':
                 console.log('Banner settings action');
                 // Add banner settings functionality here
                 break;
         }
+    }
+
+    /* ======================= */
+    /* =   SHARE PROFILE   =  */
+    /* ======================= */
+
+    initShareButton() {
+        const shareBtn = document.getElementById('btn-share-profile');
+        if (shareBtn) {
+            shareBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.shareProfile();
+            });
+        }
+    }
+
+    getProfileUrl() {
+        const section = document.querySelector('.profile-section[data-username]');
+        const username = section ? section.dataset.username : '';
+        return username ? `${window.location.origin}/user/${encodeURIComponent(username)}/` : window.location.href;
+    }
+
+    async shareProfile() {
+        const url = this.getProfileUrl();
+        const title = document.title;
+
+        // Native share sheet (mobile, Safari) when available
+        if (navigator.share) {
+            try {
+                await navigator.share({ title, url });
+                return;
+            } catch (err) {
+                if (err && err.name === 'AbortError') return; // user closed the sheet
+            }
+        }
+
+        const copied = await this.copyToClipboard(url);
+        if (typeof window.showToast === 'function') {
+            if (copied) {
+                window.showToast('Profile link copied', url, 'success');
+            } else {
+                window.showToast('Share profile', url, 'info');
+            }
+        }
+    }
+
+    async copyToClipboard(text) {
+        // Clipboard API needs a secure context (https or localhost)
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (err) { /* fall through */ }
+        }
+        // Fallback for http on a LAN IP (e.g. testing from the iPhone)
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+        textarea.remove();
+        return ok;
     }
 
     /* ======================= */

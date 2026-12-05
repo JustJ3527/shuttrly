@@ -261,7 +261,7 @@
 .map-container {
     border-radius: 8px;
     overflow: hidden;
-    border: 1px solid #e9ecef;
+    border: 1px solid var(--background-200);
 }
 
 /* Similar Photos */
@@ -305,7 +305,7 @@
 }
 
 .similar-photo-date {
-    color: #6c757d;
+    color: var(--text-500);
     font-size: 0.8rem;
 }
 
@@ -695,4 +695,20 @@
 .similar-action-btn:focus {
     outline: 2px solid var(--primary-default);
     outline-offset: 2px;
+}
+
+
+/* Dominant colors of the photo, shown as swatches under the title */
+.photo-palette {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0.5rem 0 1rem;
+}
+
+.photo-palette-swatch {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    border: 2px solid var(--background-50);
+    box-shadow: 0 0 0 1px var(--background-300);
 }

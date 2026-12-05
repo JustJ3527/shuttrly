@@ -4,7 +4,7 @@
     text-align: center;
     margin-bottom: 2rem;
     padding: 2rem 0;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--gradient-primary);
     color: white;
     border-radius: 15px;
     margin-bottom: 2rem;
@@ -32,8 +32,8 @@
 }
 
 #progress-section .card-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    background: var(--background-100);
+    color: var(--text-default);
     border: none;
 }
 
@@ -44,8 +44,8 @@
 
 .progress {
     border-radius: 10px;
-    background-color: #f8f9fa;
-    border: 1px solid #e9ecef;
+    background-color: var(--background-100);
+    border: 1px solid var(--background-200);
 }
 
 .progress-bar {
@@ -66,7 +66,7 @@
 
 .upload-status small {
     font-size: 0.8rem;
-    color: #6c757d;
+    color: var(--text-500);
     display: block;
     margin-bottom: 0.25rem;
 }
@@ -74,7 +74,7 @@
 .upload-status div {
     font-size: 1.2rem;
     font-weight: 600;
-    color: #495057;
+    color: var(--text-700);
 }
 
 #upload-errors {
@@ -90,23 +90,23 @@
 /* Form Styling */
 .form-label {
     font-weight: 600;
-    color: #495057;
+    color: var(--text-700);
     margin-bottom: 0.5rem;
 }
 
 .form-control, .form-select {
     border-radius: 8px;
-    border: 2px solid #e9ecef;
+    border: 2px solid var(--background-200);
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .form-control:focus, .form-select:focus {
-    border-color: #667eea;
-    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    border-color: var(--primary-default);
+    box-shadow: 0 0 0 0.2rem hsl(81 31% 52% / 0.25);
 }
 
 .form-text {
-    color: #6c757d;
+    color: var(--text-500);
     font-size: 0.875rem;
     margin-top: 0.25rem;
 }
@@ -114,25 +114,25 @@
 /* File Input Styling */
 #id_photos {
     padding: 1rem;
-    border: 2px dashed #dee2e6;
-    background-color: #f8f9fa;
+    border: 2px dashed var(--background-200);
+    background-color: var(--background-100);
     transition: border-color 0.3s ease, background-color 0.3s ease;
 }
 
 #id_photos:hover {
-    border-color: #667eea;
+    border-color: var(--primary-default);
     background-color: #f0f2ff;
 }
 
 #id_photos:focus {
-    border-color: #667eea;
+    border-color: var(--primary-default);
     background-color: white;
-    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    box-shadow: 0 0 0 0.2rem hsl(81 31% 52% / 0.25);
 }
 
 /* Submit Button */
 #upload-submit-btn {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--gradient-primary);
     border: none;
     border-radius: 10px;
     padding: 1rem 2rem;
@@ -143,7 +143,7 @@
 
 #upload-submit-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 8px 25px hsl(81 31% 52% / 0.3);
 }
 
 #upload-submit-btn:disabled {
@@ -160,8 +160,8 @@
 }
 
 .upload-tips .card-header {
-    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-    color: white;
+    background: var(--background-100);
+    color: var(--text-default);
     border: none;
     border-radius: 15px 15px 0 0;
 }
@@ -173,7 +173,7 @@
 
 .upload-tips ul li {
     padding: 0.5rem 0;
-    border-bottom: 1px solid #f8f9fa;
+    border-bottom: 1px solid var(--background-100);
 }
 
 .upload-tips ul li:last-child {
@@ -193,18 +193,18 @@
 }
 
 .alert-warning {
-    background: linear-gradient(135deg, #ffc107 0%, #ffb84d 100%);
-    color: #856404;
+    background: var(--ui-warning);
+    color: var(--ui-warning);
 }
 
 .alert-info {
-    background: linear-gradient(135deg, #17a2b8 0%, #5bc0de 100%);
-    color: #0c5460;
+    background: var(--accent-default);
+    color: var(--accent-800);
 }
 
 .alert-danger {
-    background: linear-gradient(135deg, #dc3545 0%, #e4606d 100%);
-    color: #721c24;
+    background: var(--ui-danger);
+    color: var(--ui-danger);
 }
 
 /* Responsive Design */

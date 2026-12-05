@@ -1326,52 +1326,11 @@ def logout_view(request):
 @redirect_not_authenticated_user
 def profile_view(request):
     """
-    User profile management view.
-
-    Allows users to view and update their profile information.
+    The profile page is /user/<username>/ (public_user_profile_view).
+    /profile/ is kept as a shortcut to the current user's profile so that
+    existing links and redirects to the "profile" URL keep working.
     """
-    user = request.user
-    if request.method == "POST":
-        form = CustomUserUpdateForm(request.POST, request.FILES, instance=user)
-        if form.is_valid():
-            old_data = CustomUser.objects.get(pk=user.pk)
-
-            # Handle profile picture deletion
-            if form.cleaned_data.get("profile_picture") and old_data.profile_picture:
-                schedule_profile_picture_deletion(old_data.profile_picture.path)
-
-            form.save()
-
-            # Log profile update
-            ip = get_client_ip(request)
-            user_agent = get_user_agent(request)
-            location = get_location_from_ip(ip)
-
-            changes = get_changes_dict(old_data, user, form.changed_data)
-            log_user_action_json(
-                user=user,
-                action="profile_update",
-                request=request,
-                ip_address=ip,
-                extra_info={
-                    "impacted_user_id": user.id,
-                    "changes": changes,
-                },
-            )
-
-            messages.success(request, "Profile updated successfully!")
-            return redirect("profile")
-    else:
-        form = CustomUserUpdateForm(instance=user)
-
-    return render(
-        request,
-        "users/profile.html",
-        {
-            "form": form,
-            "user": user,
-        },
-    )
+    return redirect("public_user_profile", username=request.user.username)
 
 
 @redirect_not_authenticated_user

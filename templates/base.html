@@ -45,7 +45,8 @@
     </script>
 
     <!-- Bootstrap JavaScript Bundle -->
-    <!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script> -->
+    <!-- Bootstrap JS only (modals, tabs, dropdowns). Its CSS is NOT loaded: the look comes from static/scss/_ui.scss -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <!-- Toast styling -->
     <style>
@@ -178,7 +179,7 @@
                                 </a>
                             </li>
                             <li class="navbar-menu-item">
-                                <a href="{% url 'photos:advanced_gallery' %}" hx-target="#main-content" hx-swap="innerHTML" hx-push-url="true">
+                                <a href="{% url 'photos:gallery' %}" hx-target="#main-content" hx-swap="innerHTML" hx-push-url="true">
                                     <i class="menu-icon fas fa-images"></i>
                                     <span>Gallery</span>
                                 </a>
@@ -232,6 +233,22 @@
         <div class="main-content" id="main-content" data-page="{% block main_page %}{% endblock %}">
             {% block content %}
             {% endblock %}
+            <script>
+                // Grid breakpoints based on the content width (see static/scss/_ui.scss)
+                (function () {
+                    var main = document.getElementById('main-content');
+                    if (!main || !window.ResizeObserver) return;
+                    function update(width) {
+                        main.classList.toggle('cw-md', width >= 700);
+                        main.classList.toggle('cw-lg', width >= 940);
+                        main.classList.toggle('cw-xl', width >= 1140);
+                    }
+                    update(main.clientWidth);
+                    new ResizeObserver(function (entries) {
+                        update(entries[0].contentRect.width);
+                    }).observe(main);
+                })();
+            </script>
             
             <!-- Theme selector -->
             <div class="theme-selector">

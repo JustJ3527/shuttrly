@@ -1,6 +1,6 @@
 /* Photo Edit Styles */
 .edit-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--gradient-primary);
     color: white;
     padding: 2rem 0;
     margin-bottom: 2rem;
@@ -34,7 +34,7 @@
 .photo-preview {
     padding: 1.5rem;
     text-align: center;
-    background: #f8f9fa;
+    background: var(--background-100);
 }
 
 .preview-image {
@@ -50,7 +50,7 @@
 }
 
 .photo-info-preview h5 {
-    color: #333;
+    color: var(--text-800);
     font-weight: 600;
     margin-bottom: 1rem;
     text-align: center;
@@ -59,7 +59,7 @@
 .info-item {
     margin-bottom: 0.75rem;
     padding: 0.5rem 0;
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid var(--background-100);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -70,7 +70,7 @@
 }
 
 .info-item strong {
-    color: #555;
+    color: var(--text-600);
     font-weight: 600;
 }
 
@@ -92,8 +92,8 @@
 }
 
 .edit-form-container .card-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    background: var(--background-100);
+    color: var(--text-default);
     border-radius: 15px 15px 0 0 !important;
     border: none;
     padding: 1.5rem;
@@ -111,7 +111,7 @@
 
 /* Form Controls */
 .form-control {
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--background-200);
     border-radius: 10px;
     padding: 0.75rem;
     transition: all 0.3s ease;
@@ -119,29 +119,29 @@
 }
 
 .form-control:focus {
-    border-color: #667eea;
-    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    border-color: var(--primary-default);
+    box-shadow: 0 0 0 0.2rem hsl(81 31% 52% / 0.25);
 }
 
 .form-control:not(:placeholder-shown) {
-    border-color: #28a745;
-    background: #f8fff8;
+    border-color: var(--primary-default);
+    background: var(--ui-success-soft);
 }
 
 .form-control:focus:not(:placeholder-shown) {
-    border-color: #28a745;
-    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+    border-color: var(--primary-default);
+    box-shadow: 0 0 0 0.2rem hsl(81 31% 52% / 0.25);
 }
 
 .form-label {
     font-weight: 600;
-    color: #333;
+    color: var(--text-800);
     margin-bottom: 0.5rem;
     font-size: 0.95rem;
 }
 
 .form-text {
-    color: #666;
+    color: var(--text-500);
     font-size: 0.85rem;
     margin-top: 0.25rem;
 }
@@ -153,16 +153,16 @@
 }
 
 .form-check-input:checked {
-    background-color: #667eea;
-    border-color: #667eea;
+    background-color: var(--primary-default);
+    border-color: var(--primary-default);
 }
 
 .form-check-input:focus {
-    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    box-shadow: 0 0 0 0.2rem hsl(81 31% 52% / 0.25);
 }
 
 .form-check-label {
-    color: #333;
+    color: var(--text-800);
     font-weight: 500;
     margin-left: 0.5rem;
 }
@@ -173,7 +173,7 @@
     gap: 1rem;
     margin-top: 2rem;
     padding-top: 1.5rem;
-    border-top: 1px solid #f0f0f0;
+    border-top: 1px solid var(--background-100);
 }
 
 .form-actions .btn {
@@ -190,22 +190,22 @@
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--gradient-primary);
     border: none;
 }
 
 .btn-primary:hover {
-    background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+    background: var(--primary-600);
 }
 
 .btn-outline-secondary {
-    border-color: #6c757d;
-    color: #6c757d;
+    border-color: var(--background-400);
+    color: var(--text-500);
 }
 
 .btn-outline-secondary:hover {
-    background-color: #6c757d;
-    border-color: #6c757d;
+    background-color: var(--background-400);
+    border-color: var(--background-400);
 }
 
 /* EXIF Information Card */
@@ -214,7 +214,7 @@
 }
 
 .edit-form-container .card + .card .card-header {
-    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+    background: linear-gradient(135deg, var(--accent-default) 0%, #138496 100%);
     padding: 1rem 1.5rem;
 }
 
@@ -231,7 +231,7 @@
 .exif-item {
     margin-bottom: 0.75rem;
     padding: 0.5rem 0;
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid var(--background-100);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -242,13 +242,13 @@
 }
 
 .exif-item strong {
-    color: #555;
+    color: var(--text-600);
     font-weight: 600;
     font-size: 0.9rem;
 }
 
 .exif-item span {
-    color: #333;
+    color: var(--text-800);
     font-weight: 500;
     text-align: right;
     max-width: 60%;
@@ -256,13 +256,13 @@
 }
 
 .text-muted {
-    color: #6c757d !important;
+    color: var(--text-500) !important;
     font-size: 0.85rem;
     line-height: 1.4;
 }
 
 .text-muted i {
-    color: #17a2b8;
+    color: var(--accent-700);
     margin-right: 0.5rem;
 }
 
@@ -393,25 +393,25 @@
 
 /* Validation States */
 .form-control.is-invalid {
-    border-color: #dc3545;
-    background-color: #fff5f5;
+    border-color: var(--ui-danger);
+    background-color: var(--ui-danger-soft);
 }
 
 .form-control.is-valid {
-    border-color: #28a745;
-    background-color: #f8fff8;
+    border-color: var(--primary-default);
+    background-color: var(--ui-success-soft);
 }
 
 .invalid-feedback {
     display: block;
-    color: #dc3545;
+    color: var(--ui-danger);
     font-size: 0.85rem;
     margin-top: 0.25rem;
 }
 
 .valid-feedback {
     display: block;
-    color: #28a745;
+    color: var(--primary-700);
     font-size: 0.85rem;
     margin-top: 0.25rem;
 }
@@ -450,12 +450,12 @@
 }
 
 .form-check-input:hover {
-    border-color: #667eea;
+    border-color: var(--primary-default);
 }
 
 /* Disabled States */
 .form-control:disabled {
-    background-color: #e9ecef;
+    background-color: var(--background-200);
     opacity: 0.6;
     cursor: not-allowed;
 }

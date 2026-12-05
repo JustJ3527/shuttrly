@@ -1,6 +1,6 @@
 /* VSCO-Style Photo Gallery */
 .gallery-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--gradient-primary);
   color: white;
   padding: 3rem 0;
   margin-bottom: 2rem;
@@ -40,15 +40,15 @@
 
 .search-filters .form-control,
 .search-filters .form-select {
-  border: 2px solid #e0e0e0;
+  border: 2px solid var(--background-200);
   border-radius: 10px;
   transition: all 0.3s ease;
 }
 
 .search-filters .form-control:focus,
 .search-filters .form-select:focus {
-  border-color: #667eea;
-  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+  border-color: var(--primary-default);
+  box-shadow: 0 0 0 0.2rem hsl(81 31% 52% / 0.25);
 }
 
 /* Gallery Container */
@@ -103,7 +103,7 @@
   position: fixed;
   top: 20px;
   right: 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--gradient-primary);
   color: white;
   padding: 12px 20px;
   border-radius: 25px;
@@ -342,7 +342,7 @@
 }
 
 .meta-item i {
-  color: #667eea;
+  color: var(--primary-700);
 }
 
 /* Exposure Information */
@@ -370,7 +370,7 @@
   display: block;
   font-size: 1rem;
   font-weight: 600;
-  color: #84A98D;
+  color: var(--primary-700);
 }
 
 /* Photo Actions */
@@ -408,12 +408,12 @@
 }
 
 .raw-badge {
-  background: linear-gradient(135deg, #ffc107 0%, #ff8c00 100%);
-  color: #333;
+  background: linear-gradient(135deg, var(--ui-warning) 0%, #ff8c00 100%);
+  color: var(--text-800);
 }
 
 .public-badge {
-  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  background: var(--gradient-primary);
   top: 15px;
   right: 80px;
 }
@@ -430,12 +430,12 @@
 }
 
 .empty-content h4 {
-  color: #333;
+  color: var(--text-800);
   margin-bottom: 1rem;
 }
 
 .empty-content p {
-  color: #666;
+  color: var(--text-500);
   margin-bottom: 2rem;
 }
 
@@ -446,7 +446,7 @@
 
 .pagination .page-link {
   border: none;
-  color: #667eea;
+  color: var(--primary-700);
   padding: 0.75rem 1rem;
   margin: 0 0.25rem;
   border-radius: 10px;
@@ -454,13 +454,13 @@
 }
 
 .pagination .page-link:hover {
-  background: #667eea;
+  background: var(--primary-default);
   color: white;
   transform: translateY(-2px);
 }
 
 .pagination .page-item.active .page-link {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--gradient-primary);
   border: none;
   color: white;
 }
@@ -593,8 +593,8 @@
 
 .photo-actions .btn:not(.delete-photo):hover {
   color: #000000;
-  background-color: #ffffff;
-  border-color: #ffffff;
+  background-color: var(--background-50);
+  border-color: var(--background-50);
 }
 
 .photo-actions .btn.delete-photo:hover {
@@ -612,19 +612,19 @@
   .photo-item {
     break-inside: avoid;
     box-shadow: none;
-    border: 1px solid #ccc;
+    border: 1px solid var(--background-300);
   }
 
   .gallery-header {
     background: white !important;
     color: black !important;
-    border: 2px solid #333;
+    border: 2px solid var(--text-800);
   }
 }
 
 /* Accessibility */
 .photo-item:focus-within {
-  outline: 3px solid #667eea;
+  outline: 3px solid var(--primary-default);
   outline-offset: 2px;
 }
 
@@ -649,7 +649,7 @@ html {
 }
 
 .masonry-grid::-webkit-scrollbar-thumb {
-  background: #667eea;
+  background: var(--primary-default);
   border-radius: 4px;
 }
 
@@ -662,7 +662,7 @@ html {
 .lazy-image {
     opacity: 0;
     transition: opacity 0.5s ease-in-out;
-    background: #f8f9fa;
+    background: var(--background-100);
     position: relative;
     overflow: hidden;
 }
@@ -674,7 +674,7 @@ html {
 
 .lazy-image.loading {
     opacity: 0.8;
-    background: linear-gradient(90deg, #f8f9fa 25%, #e9ecef 50%, #f8f9fa 75%);
+    background: linear-gradient(90deg, var(--background-100) 25%, var(--background-200) 50%, var(--background-100) 75%);
     background-size: 200% 100%;
     animation: loadingShimmer 1.5s infinite;
 }
@@ -732,8 +732,8 @@ html {
     width: 20px;
     height: 20px;
     margin: -10px 0 0 -10px;
-    border: 2px solid #dee2e6;
-    border-top: 2px solid #6c757d;
+    border: 2px solid var(--background-200);
+    border-top: 2px solid var(--background-400);
     border-radius: 50%;
     animation: loadingSpinner 1s linear infinite;
     z-index: 2;
@@ -752,7 +752,7 @@ html {
 .loading-indicator {
     text-align: center;
     padding: 2rem;
-    color: #6c757d;
+    color: var(--text-500);
 }
 
 .loading-indicator .spinner-border {
@@ -779,7 +779,7 @@ html {
 
 /* Enhanced placeholder for lazy images */
 .lazy-image[src*="data:image/svg+xml"] {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    background: var(--background-100);
     position: relative;
 }
 
@@ -814,7 +814,7 @@ html {
     bottom: 0;
     left: 0;
     height: 3px;
-    background: linear-gradient(90deg, #6c757d 0%, #adb5bd 50%, #6c757d 100%);
+    background: linear-gradient(90deg, var(--background-400) 0%, var(--background-300) 50%, var(--background-400) 100%);
     background-size: 200% 100%;
     animation: progressBar 1.5s ease-in-out infinite;
     z-index: 1;
@@ -883,7 +883,7 @@ html {
 /* High contrast mode support */
 @media (prefers-contrast: high) {
     .lazy-image.loading {
-        background: linear-gradient(90deg, #d1d3d4 25%, #adb5bd 50%, #d1d3d4 75%);
+        background: linear-gradient(90deg, #d1d3d4 25%, var(--background-300) 50%, #d1d3d4 75%);
     }
     
     .lazy-image.loading::before {
@@ -915,8 +915,8 @@ html {
 
 /* Animation Demo Styles */
 .animation-demo-container {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    border: 2px solid #dee2e6;
+    background: var(--background-100);
+    border: 2px solid var(--background-200);
     border-radius: 15px;
     margin: 2rem 0;
     padding: 2rem;
@@ -929,13 +929,13 @@ html {
 }
 
 .demo-header h3 {
-    color: #495057;
+    color: var(--text-700);
     margin-bottom: 0.5rem;
     font-weight: 600;
 }
 
 .demo-header p {
-    color: #6c757d;
+    color: var(--text-500);
     margin: 0;
     font-size: 0.95rem;
 }
@@ -1060,7 +1060,7 @@ html {
 .demo-photo-item .photo-actions .btn:hover {
     transform: scale(1.1);
     background: rgba(255, 255, 255, 0.9);
-    color: #495057;
+    color: var(--text-700);
 }
 
 /* Responsive demo controls */
@@ -1157,11 +1157,11 @@ html {
 
 /* Demo accessibility improvements */
 .demo-controls .btn:focus-visible {
-    outline: 2px solid #0d6efd;
+    outline: 2px solid var(--primary-default);
     outline-offset: 2px;
 }
 
 .demo-photo-item:focus-within {
-    outline: 2px solid #0d6efd;
+    outline: 2px solid var(--primary-default);
     outline-offset: 2px;
 }

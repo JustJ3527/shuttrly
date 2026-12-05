@@ -1,6 +1,7 @@
 import os
 import json
 from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse, HttpResponse
@@ -352,9 +353,6 @@ def photo_gallery(request):
     else:
         photos = photos.order_by(sort_by, "-id")
 
-    # Debug: Print sorting info
-    print(f"DEBUG: Photos sorted by: {sort_by}")
-
     # Calculate statistics BEFORE applying slice
     total_photos = photos.count()
     raw_photos = photos.filter(is_raw=True).count()
@@ -382,18 +380,18 @@ def photo_gallery(request):
         .exclude(lens_model__isnull=True)
     )
 
-    # Debug: Print cameras list to console
-    print(f"DEBUG: Cameras list: {cameras}")
-    print(f"DEBUG: Cameras count: {len(cameras)}")
-
     context = {
         "photos": photos_list,  # List instead of QuerySet
         "search_form": search_form,
         "total_photos": total_photos,
         "raw_photos": raw_photos,
         "public_photos": public_photos,
-        "cameras": cameras,
+        "cameras": sorted(set(cameras)),
         "lenses": lenses,
+        "collections": Collection.objects.filter(owner=request.user).order_by("name"),
+        "has_filters": any(
+            request.GET.get(k) for k in ("query", "camera_make", "is_raw")
+        ) or request.GET.get("sort_by", "-date_taken") != "-date_taken",
     }
     return render(request, "photos/gallery.html", context)
 
@@ -1180,116 +1178,10 @@ def search_by_tags(request):
 
 @login_required
 def advanced_gallery(request):
-    """Advanced gallery with search, selection, and layout options"""
-    # Get search form data
-    search_form = PhotoSearchForm(request.GET)
-
-    # Start with user's photos
-    photos = Photo.objects.filter(user=request.user)
-
-    # Apply search filters
-    if search_form.is_valid():
-        query = search_form.cleaned_data.get("query")
-        if query:
-            photos = photos.filter(
-                Q(title__icontains=query)
-                | Q(description__icontains=query)
-                | Q(tags__icontains=query)
-                | Q(camera_make__icontains=query)
-                | Q(camera_model__icontains=query)
-                | Q(lens_model__icontains=query)
-            )
-
-        # Filter by camera
-        camera_make = search_form.cleaned_data.get("camera_make")
-        if camera_make:
-            photos = photos.filter(camera_make__icontains=camera_make)
-
-        camera_model = search_form.cleaned_data.get("camera_model")
-        if camera_model:
-            photos = photos.filter(camera_model__icontains=camera_model)
-
-        lens_model = search_form.cleaned_data.get("lens_model")
-        if lens_model:
-            photos = photos.filter(lens_model__icontains=lens_model)
-
-        # Filter by date range
-        date_from = search_form.cleaned_data.get("date_from")
-        if date_from:
-            photos = photos.filter(date_taken__gte=date_from)
-
-        date_to = search_form.cleaned_data.get("date_to")
-        if date_to:
-            photos = photos.filter(date_taken__lte=date_to)
-
-        # Filter by tags
-        tags = search_form.cleaned_data.get("tags")
-        if tags:
-            tag_list = [tag.strip() for tag in tags.split(",") if tag.strip()]
-            for tag in tag_list:
-                photos = photos.filter(tags__icontains=tag)
-
-        # Filter by format
-        is_raw = search_form.cleaned_data.get("is_raw")
-        if is_raw == "true":
-            photos = photos.filter(is_raw=True)
-        elif is_raw == "false":
-            photos = photos.filter(is_raw=False)
-
-        # Sort photos
-        sort_by = search_form.cleaned_data.get("sort_by") or "-date_taken"
-    else:
-        # Default sort when no search form is provided
-        sort_by = "-date_taken"
-
-    # Always apply sorting with fallback
-    if sort_by == "-date_taken":
-        photos = photos.order_by("-date_taken", "-created_at", "-id")
-    elif sort_by == "date_taken":
-        photos = photos.order_by("date_taken", "created_at", "id")
-    else:
-        photos = photos.order_by(sort_by, "-id")
-
-    # Calculate statistics
-    total_photos = photos.count()
-    raw_photos = photos.filter(is_raw=True).count()
-    public_photos = photos.filter(is_private=False).count()
-
-    # For lazy loading, get all photos without pagination
-    # But limit to a reasonable number to prevent memory issues
-    photos = photos[:1000]
-    photos_list = list(photos)  # Convert to list to avoid QuerySet issues
-
-    # Get unique cameras and lenses for filter suggestions
-    all_user_photos = Photo.objects.filter(user=request.user)
-    cameras = list(
-        all_user_photos.values_list("camera_make", flat=True)
-        .distinct()
-        .exclude(camera_make="")
-        .exclude(camera_make__isnull=True)
-    )
-    lenses = list(
-        all_user_photos.values_list("lens_model", flat=True)
-        .distinct()
-        .exclude(lens_model="")
-        .exclude(lens_model__isnull=True)
-    )
-
-    # Get user's collections for bulk actions
-    collections = Collection.objects.filter(owner=request.user).order_by('name')
-
-    context = {
-        "photos": photos_list,
-        "search_form": search_form,
-        "total_photos": total_photos,
-        "raw_photos": raw_photos,
-        "public_photos": public_photos,
-        "cameras": cameras,
-        "lenses": lenses,
-        "collections": collections,
-        "debug": settings.DEBUG,
-    }
-    return render(request, "photos/advanced_gallery.html", context)
+    """Former second gallery: merged into photo_gallery (kept for old links)."""
+    query_string = request.META.get("QUERY_STRING", "")
+    url = reverse("photos:gallery")
+    return redirect(f"{url}?{query_string}" if query_string else url)
 
 
 @login_required

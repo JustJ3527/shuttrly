@@ -764,6 +764,9 @@
   display: flex;
   gap: 1.5rem;
   color: white;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
 }
 
 .post-stat {

@@ -104,7 +104,7 @@ class PhotoListSerializer(serializers.ModelSerializer):
 
 class CollectionSerializer(serializers.ModelSerializer):
     """Serializer for Collection model"""
-    user = UserSerializer(read_only=True)
+    user = UserSerializer(source='owner', read_only=True)  # API key kept as 'user' for the iOS app
     photo_count = serializers.SerializerMethodField()
     
     class Meta:

@@ -5,7 +5,7 @@
    =============================== */
 
 .collection-card {
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--background-200);
     border-radius: 8px;
     overflow: hidden;
     transition: transform 0.2s, box-shadow 0.2s;
@@ -22,7 +22,7 @@
     height: 200px;
     background-size: cover;
     background-position: center;
-    background-color: #f8f9fa;
+    background-color: var(--background-100);
     position: relative;
 }
 
@@ -37,11 +37,11 @@
     font-size: 1.1rem;
     font-weight: 600;
     margin-bottom: 0.5rem;
-    color: #495057;
+    color: var(--text-700);
 }
 
 .collection-description {
-    color: #6c757d;
+    color: var(--text-500);
     margin-bottom: 1rem;
     line-height: 1.4;
     flex: 1;
@@ -53,7 +53,7 @@
     align-items: center;
     margin-top: auto;
     font-size: 0.9rem;
-    color: #6c757d;
+    color: var(--text-500);
 }
 
 .collection-tags {
@@ -194,7 +194,7 @@
 .empty-state {
     text-align: center;
     padding: 4rem 2rem;
-    color: #6c757d;
+    color: var(--text-500);
 }
 
 .empty-state i {
@@ -223,7 +223,7 @@
     font-weight: 500;
     text-decoration: none;
     transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 2px 8px hsl(81 31% 52% / 0.3);
     color: var(--text-50)
 }
 
@@ -244,7 +244,7 @@
     margin-bottom: 1rem;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     transition: transform 0.2s, box-shadow 0.2s;
-    border-left: 4px solid #007bff;
+    border-left: 4px solid var(--primary-default);
 }
 
 .tag-card:hover {
@@ -262,12 +262,12 @@
 .tag-name {
     font-size: 1.5rem;
     font-weight: 600;
-    color: #007bff;
+    color: var(--primary-700);
     text-decoration: none;
 }
 
 .tag-name:hover {
-    color: #0056b3;
+    color: var(--primary-800);
     text-decoration: underline;
 }
 
@@ -310,8 +310,8 @@
 }
 
 .tag-cloud .tag {
-    background: #e9ecef;
-    color: #495057;
+    background: var(--background-200);
+    color: var(--text-700);
     padding: 0.5rem 1rem;
     border-radius: 20px;
     font-size: 0.9rem;
@@ -320,7 +320,7 @@
 }
 
 .tag-cloud .tag:hover {
-    background: #007bff;
+    background: var(--primary-default);
     color: white;
     text-decoration: none;
 }
@@ -358,10 +358,10 @@
 }
 
 .form-section h3 {
-    color: #495057;
+    color: var(--text-700);
     margin-bottom: 1.5rem;
     padding-bottom: 0.5rem;
-    border-bottom: 2px solid #e9ecef;
+    border-bottom: 2px solid var(--background-200);
 }
 
 .tag-preview {
@@ -370,7 +370,7 @@
 
 .tag-preview .tag {
     display: inline-block;
-    background: #007bff;
+    background: var(--primary-default);
     color: white;
     padding: 0.25rem 0.5rem;
     border-radius: 4px;
@@ -383,10 +383,10 @@
     display: flex;
     align-items: center;
     padding: 0.5rem;
-    border: 1px solid #e9ecef;
+    border: 1px solid var(--background-200);
     border-radius: 4px;
     margin-bottom: 0.5rem;
-    background: #f8f9fa;
+    background: var(--background-100);
 }
 
 .collaborator-item input[type="checkbox"] {
@@ -395,7 +395,7 @@
 
 .help-text {
     font-size: 0.875rem;
-    color: #6c757d;
+    color: var(--text-500);
     margin-top: 0.25rem;
 }
 
@@ -422,7 +422,7 @@
 }
 
 .search-header {
-    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    background: var(--gradient-primary);
     color: white;
     padding: 3rem 0;
     margin-bottom: 2rem;
@@ -492,20 +492,20 @@
 
 .nav-tabs .nav-link {
     border: none;
-    color: #6c757d;
+    color: var(--text-500);
     padding: 1rem 1.5rem;
     font-weight: 500;
 }
 
 .nav-tabs .nav-link.active {
-    color: #007bff;
+    color: var(--primary-700);
     background: none;
-    border-bottom: 3px solid #007bff;
+    border-bottom: 3px solid var(--primary-default);
 }
 
 .nav-tabs .nav-link.active[data-bs-target="#collections"] {
-    color: #28a745;
-    border-bottom-color: #28a745;
+    color: var(--primary-700);
+    border-bottom-color: var(--primary-default);
 }
 
 .tab-content {
@@ -538,7 +538,7 @@
 }
 
 .photo-selection-item.selected {
-    border: 3px solid #007bff;
+    border: 3px solid var(--primary-default);
     transform: scale(1.02);
 }
 
@@ -590,20 +590,20 @@
 
 .warning-icon {
     font-size: 4rem;
-    color: #dc3545;
+    color: var(--ui-danger);
     margin-bottom: 1rem;
 }
 
 .danger-zone {
-    border: 2px solid #dc3545;
+    border: 2px solid var(--ui-danger);
     border-radius: 8px;
     padding: 1.5rem;
     margin: 1.5rem 0;
-    background: #fff5f5;
+    background: var(--ui-danger-soft);
 }
 
 .danger-zone h5 {
-    color: #dc3545;
+    color: var(--ui-danger);
     margin-bottom: 1rem;
 }
 

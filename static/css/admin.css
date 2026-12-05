@@ -2,7 +2,7 @@
    DataTables Header Styles
    ======================= */
 table.dataTable thead th {
-  background-color: #0d6efd;
+  background-color: var(--primary-default);
   color: white;
   white-space: nowrap;
   padding-right: 1.5em;
@@ -76,8 +76,8 @@ table#logsTable th:nth-child(9) {
    Restoration Changes Box Style
    =========================== */
 .restoration-changes {
-  background-color: #fff3cd;
-  border: 1px solid #ffeaa7;
+  background-color: var(--ui-warning-soft);
+  border: 1px solid var(--ui-warning-soft);
   border-radius: 4px;
   padding: 8px;
 }
@@ -113,6 +113,6 @@ td.highlighted {
    ========================= */
 @keyframes pulseHighlight {
   0% { background-color: #ffeb99; }
-  50% { background-color: #fff3cd; }
+  50% { background-color: var(--ui-warning-soft); }
   100% { background-color: #ffcc00ff; }
 }

@@ -480,7 +480,7 @@
     color: var(--primary-default);
     
     i {
-        color: var(--danger-default, #dc3545);
+        color: var(--danger-default, var(--ui-danger));
     }
 }
 
@@ -488,7 +488,7 @@
     color: var(--primary-default);
     
     i {
-        color: var(--warning-default, #ffc107);
+        color: var(--warning-default, var(--ui-warning));
     }
 }
 
@@ -1072,11 +1072,11 @@
 }
 
 .toast-success i {
-    color: var(--success-default, #28a745);
+    color: var(--success-default, var(--primary-700));
 }
 
 .toast-error i {
-    color: var(--danger-default, #dc3545);
+    color: var(--danger-default, var(--ui-danger));
 }
 
 .toast-info i {

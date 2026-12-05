@@ -669,7 +669,7 @@ class AdvancedGallery {
             
             // Show modal (assuming Bootstrap modal)
             if (typeof $ !== 'undefined' && $.fn.modal) {
-                $(modal).modal('show');
+                bootstrap.Modal.getOrCreateInstance(modal).show();
             } else {
                 modal.style.display = 'block';
                 modal.classList.add('show');
@@ -778,7 +778,7 @@ class AdvancedGallery {
             
             // Show modal
             if (typeof $ !== 'undefined' && $.fn.modal) {
-                $(modal).modal('show');
+                bootstrap.Modal.getOrCreateInstance(modal).show();
             } else {
                 modal.style.display = 'block';
                 modal.classList.add('show');
@@ -977,7 +977,7 @@ class AdvancedGallery {
         const modal = document.getElementById(modalId);
         if (modal) {
             if (typeof $ !== 'undefined' && $.fn.modal) {
-                $(modal).modal('hide');
+                bootstrap.Modal.getOrCreateInstance(modal).hide();
             } else {
                 modal.style.display = 'none';
                 modal.classList.remove('show');

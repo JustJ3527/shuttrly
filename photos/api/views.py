@@ -280,11 +280,11 @@ class CollectionListAPIView(generics.ListCreateAPIView):
     
     def get_queryset(self):
         """Return collections for the authenticated user"""
-        return Collection.objects.filter(user=self.request.user).select_related('user')
+        return Collection.objects.filter(owner=self.request.user).select_related('owner')
     
     def perform_create(self, serializer):
-        """Set the user when creating a collection"""
-        serializer.save(user=self.request.user)
+        """Set the owner when creating a collection"""
+        serializer.save(owner=self.request.user)
 
 
 class CollectionDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
@@ -295,7 +295,7 @@ class CollectionDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
     
     def get_queryset(self):
         """Return collections for the authenticated user"""
-        return Collection.objects.filter(user=self.request.user).select_related('user')
+        return Collection.objects.filter(owner=self.request.user).select_related('owner')
 
 
 class CollectionPhotosAPIView(generics.ListAPIView):

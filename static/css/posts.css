@@ -428,14 +428,14 @@
   color: var(--primary-default);
 }
 .like-btn.liked i {
-  color: var(--danger-default, #dc3545);
+  color: var(--danger-default, var(--ui-danger));
 }
 
 .save-btn.saved {
   color: var(--primary-default);
 }
 .save-btn.saved i {
-  color: var(--warning-default, #ffc107);
+  color: var(--warning-default, var(--ui-warning));
 }
 
 .comments-section {
@@ -962,11 +962,11 @@
 }
 
 .toast-success i {
-  color: var(--success-default, #28a745);
+  color: var(--success-default, var(--primary-700));
 }
 
 .toast-error i {
-  color: var(--danger-default, #dc3545);
+  color: var(--danger-default, var(--ui-danger));
 }
 
 .toast-info i {

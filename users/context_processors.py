@@ -8,8 +8,14 @@ def recommendations_context(request):
     Uses session-based rotation to keep recommendations stable during navigation.
     """
     context = {}
-    
-    if hasattr(request, 'user') and request.user.is_authenticated:
+
+    # AJAX / HTMX partials don't display the sidebar: skip the DB work
+    is_partial = (
+        request.headers.get("x-requested-with") == "XMLHttpRequest"
+        or request.headers.get("HX-Request")
+    )
+
+    if not is_partial and hasattr(request, 'user') and request.user.is_authenticated:
         try:
             from users.tasks import get_user_recommendations_for_display
             

@@ -1,5 +1,10 @@
 # users/middleware.py
 
+from datetime import timedelta
+
+from django.utils import timezone
+
+ONLINE_UPDATE_INTERVAL_SECONDS = 60
 
 
 class OnlineStatusMiddleware:
@@ -9,9 +14,17 @@ class OnlineStatusMiddleware:
     def __call__(self, request):
         if request.user.is_authenticated:
             user = request.user
-            if not user.is_online:
+            now = timezone.now()
+            # Write at most once a minute; users.tasks.mark_inactive_users_offline
+            # sets is_online back to False after a few minutes without activity.
+            if (
+                not user.is_online
+                or user.last_seen is None
+                or now - user.last_seen > timedelta(seconds=ONLINE_UPDATE_INTERVAL_SECONDS)
+            ):
                 user.is_online = True
-                user.save(update_fields=["is_online"])
+                user.last_seen = now
+                user.save(update_fields=["is_online", "last_seen"])
 
         response = self.get_response(request)
 

@@ -9,6 +9,10 @@ import rawpy
 from io import BytesIO
 import numpy as np
 from django.contrib.postgres.fields import ArrayField
+from pillow_heif import register_heif_opener
+
+# Let Pillow open HEIC/HEIF files (iPhone photos)
+register_heif_opener()
 
 
 COLLECTION_TYPES = [
@@ -1031,20 +1035,6 @@ class Photo(models.Model):
         if self.camera_model:
             parts.append(self.camera_model)
         return " ".join(parts) if parts else "Unknown"
-
-    def delete(self, *args, **kwargs):
-        """Override delete to remove files from storage"""
-        # Delete original file
-        if self.original_file:
-            if os.path.isfile(self.original_file.path):
-                os.remove(self.original_file.path)
-
-        # Delete thumbnail
-        if self.thumbnail:
-            if os.path.isfile(self.thumbnail.path):
-                os.remove(self.thumbnail.path)
-
-        super().delete(*args, **kwargs)
 
     def convert_exposure_mode(self, mode_value):
         """Convert numeric exposure mode to readable text"""

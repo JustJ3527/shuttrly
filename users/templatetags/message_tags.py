@@ -1,5 +1,6 @@
 from django import template
 from django.contrib import messages
+from django.utils.html import conditional_escape
 from django.utils.safestring import mark_safe
 
 register = template.Library()
@@ -32,7 +33,7 @@ def display_messages_with_auto_clear(context):
         message_html.append(
             f'<div class="{css_class} alert-dismissible fade show" role="alert" data-message-id="{id(message)}">'
         )
-        message_html.append(f"<span>{message}</span>")
+        message_html.append(f"<span>{conditional_escape(message.message)}</span>")  # escaped: messages may contain user input
         message_html.append(
             '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>'
         )

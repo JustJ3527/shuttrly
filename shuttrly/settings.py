@@ -26,23 +26,14 @@ environ.Env.read_env(BASE_DIR / ".env")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-7sy3bqyy-j)gd^md$#+fb$2@vexq7d&!u3&rq!zjli0^dzx2#k"
+# SECURITY: secret values and environment-specific settings live in .env
+# (see .env.example). The old hard-coded key is public on GitHub: never reuse it.
+SECRET_KEY = env("SECRET_KEY")
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env.bool("DEBUG", default=False)
 
-ALLOWED_HOSTS = [
-    "localhost",
-    "127.0.0.1",
-    "21632b3c9aba.ngrok-free.app",
-    "10.101.4.216",
-    "testserver",
-    "192.168.1.65",
-    "192.168.1.73",
-    "172.20.10.4",
-    "10.1.167.253",
-]
+# Comma-separated list in .env, e.g. ALLOWED_HOSTS=localhost,127.0.0.1,192.168.1.65
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
 AUTH_USER_MODEL = "users.CustomUser"
 
@@ -253,8 +244,8 @@ REST_FRAMEWORK = {
 }
 
 # Configuration Celery
-CELERY_BROKER_URL = "redis://localhost:6379/0"
-CELERY_RESULT_BACKEND = "redis://localhost:6379/0"
+CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://localhost:6379/0")
+CELERY_RESULT_BACKEND = env("CELERY_BROKER_URL", default="redis://localhost:6379/0")
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
@@ -271,13 +262,11 @@ CELERY_WORKER_MAX_TASKS_PER_CHILD = 50
 
 # Cache configuration for recommendations
 CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'unique-snowflake',
-        'TIMEOUT': 300,
-        'OPTIONS': {
-            'MAX_ENTRIES': 1000,
-        }
+    # Redis: shared by Django and the Celery workers (LocMemCache was per-process)
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": env("REDIS_CACHE_URL", default="redis://localhost:6379/1"),
+        "TIMEOUT": 300,
     }
 }
 
@@ -291,7 +280,9 @@ SIMPLE_JWT = {
 }
 
 # CORS for allowing iOS requests
-CORS_ALLOW_ALL_ORIGINS = True # Developpement only
+# The iOS app is a native client (no CORS); only allow every origin in development
+CORS_ALLOW_ALL_ORIGINS = env.bool("CORS_ALLOW_ALL_ORIGINS", default=DEBUG)
+CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=[])
 
 # ===============================
 # OPTIMISATIONS POUR LE DÉVELOPPEMENT

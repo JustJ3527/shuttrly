@@ -15,7 +15,7 @@ class MessageManager {
     init() {
         this.messagesContainer = document.getElementById('django-messages');
         if (this.messagesContainer) {
-            this.alerts = this.messagesContainer.querySelectorAll('.alert');
+            this.alerts = Array.from(this.messagesContainer.querySelectorAll('.alert'));
             if (this.debugMode) {
                 console.log(`MessageManager: Found ${this.alerts.length} messages`);
             }

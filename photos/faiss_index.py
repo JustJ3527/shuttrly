@@ -54,12 +54,25 @@ class FAISSPhotoIndex:
         self.photo_ids = []  # Maps FAISS index position to Photo ID
         self.id_to_index = {}  # Maps Photo ID to FAISS index position
         self.dimension = 512  # CLIP embedding dimension
-        self.index_path = getattr(settings, 'FAISS_INDEX_PATH', 'faiss_index.pkl')
+        self.index_path = str(getattr(settings, 'FAISS_INDEX_PATH', os.path.join(settings.BASE_DIR, 'faiss_index.pkl')))
         self._initialized = True
         
         # Try to load existing index
         self._load_index()
     
+    def _refresh_if_stale(self) -> None:
+        """
+        The web server and the Celery worker each hold their own copy of the
+        index in memory. Reload it when another process saved a newer file, so
+        we never overwrite it with an outdated copy.
+        """
+        try:
+            mtime = os.path.getmtime(self.index_path)
+        except OSError:
+            return
+        if mtime != getattr(self, "_loaded_mtime", None):
+            self._load_index()
+
     def _load_index(self) -> bool:
         """
         Load existing FAISS index from disk if available.
@@ -75,6 +88,7 @@ class FAISSPhotoIndex:
                     self.photo_ids = data['photo_ids']
                     self.id_to_index = data['id_to_index']
                     self.dimension = data['dimension']
+                self._loaded_mtime = os.path.getmtime(self.index_path)
                 
                 logger.info(f"Loaded FAISS index with {len(self.photo_ids)} photos")
                 return True
@@ -101,6 +115,7 @@ class FAISSPhotoIndex:
                 
                 with open(self.index_path, 'wb') as f:
                     pickle.dump(data, f)
+                self._loaded_mtime = os.path.getmtime(self.index_path)
                 
                 logger.info(f"Saved FAISS index with {len(self.photo_ids)} photos")
                 return True
@@ -206,6 +221,7 @@ class FAISSPhotoIndex:
         Returns:
             bool: True if photo was added/updated successfully, False otherwise
         """
+        self._refresh_if_stale()
         try:
             if not photo.embedding:
                 logger.warning(f"Photo {photo.id} has no embedding")
@@ -220,10 +236,14 @@ class FAISSPhotoIndex:
             normalized_embedding = self._normalize_embedding(photo.embedding)
             embedding_array = normalized_embedding.reshape(1, -1).astype(np.float32)
             
-            # Check if photo already exists in index
+            # Photo already indexed: nothing to do if its embedding is unchanged
+            # (most saves don't touch it), otherwise rebuild from the database,
+            # which already contains the new embedding. Never add it a second time.
             if photo.id in self.id_to_index:
-                # Update existing photo (remove and re-add)
-                self.remove_from_index(photo.id)
+                stored = self.index.reconstruct(self.id_to_index[photo.id])
+                if np.allclose(stored, embedding_array[0], atol=1e-6):
+                    return True
+                return self.build_index(force_rebuild=True)
             
             # Add to index
             self.index.add(embedding_array)
@@ -253,6 +273,7 @@ class FAISSPhotoIndex:
         Returns:
             bool: True if photo was removed successfully, False otherwise
         """
+        self._refresh_if_stale()
         try:
             if photo_id not in self.id_to_index:
                 logger.warning(f"Photo {photo_id} not found in index")
@@ -286,6 +307,7 @@ class FAISSPhotoIndex:
         Returns:
             List[Tuple[int, float]]: List of (photo_id, similarity_score) tuples
         """
+        self._refresh_if_stale()
         try:
             if self.index is None or self.index.ntotal == 0:
                 logger.warning("FAISS index is empty, building from database")

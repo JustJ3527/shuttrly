@@ -6,8 +6,8 @@ from django.contrib import messages
 from django.http import JsonResponse, HttpResponse
 from django.core.paginator import Paginator
 from django.db.models import Q, Count
+from django.db.models.functions import TruncMonth
 from django.views.decorators.http import require_http_methods
-from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
 
 from .models import Photo, Collection
@@ -548,12 +548,13 @@ def photo_stats(request):
     )
 
     # Monthly upload trends
-    monthly_stats = (
-        user_photos.extra(select={"month": "strftime('%%Y-%%m', created_at)"})
+    monthly_stats = [
+        {"month": row["month"].strftime("%Y-%m"), "count": row["count"]}
+        for row in user_photos.annotate(month=TruncMonth("created_at"))
         .values("month")
         .annotate(count=Count("id"))
         .order_by("month")
-    )
+    ]
 
     # File size statistics
     total_size = sum(photo.file_size for photo in user_photos)
@@ -617,7 +618,6 @@ def public_gallery(request):
 
 
 @login_required
-@csrf_exempt
 def ajax_upload_progress(request):
     """Handle AJAX upload progress updates"""
     if request.method == "POST":
@@ -1294,7 +1294,6 @@ def advanced_gallery(request):
 
 @login_required
 @require_http_methods(["POST"])
-@csrf_exempt
 def add_to_collection(request):
     """Add selected photos to a collection via AJAX"""
     try:
@@ -1353,7 +1352,6 @@ def add_to_collection(request):
 
 @login_required
 @require_http_methods(["POST"])
-@csrf_exempt
 def advanced_bulk_actions(request):
     """Handle advanced bulk actions via AJAX"""
     try:

@@ -12,6 +12,7 @@ This module contains all user-related views including:
 
 # === Python Standard Library ===
 from datetime import date, datetime
+import logging
 import uuid
 
 
@@ -28,7 +29,6 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
-from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods, require_POST
 from django.core.exceptions import ValidationError
 
@@ -123,6 +123,8 @@ from .validators import UsernameValidator
 
 # === Project Logs ===
 from logs.utils import log_user_action_json
+
+logger = logging.getLogger(__name__)
 
 # =============================================================================
 # DECORATORS
@@ -827,7 +829,6 @@ def resend_verification_code_view(request):
 
 
 # ========= AJAX VIEWS =========
-@csrf_exempt
 @require_POST
 def check_username_availability(request):
     """
@@ -1581,7 +1582,6 @@ def handle_remove_trusted_device_action(request, user, current_device_token):
 # ========= AJAX VIEWS =========
 
 
-@csrf_exempt
 @require_POST
 def resend_2fa_code_view(request):
     """
@@ -3722,9 +3722,10 @@ def refresh_user_recommendations_view(request):
             rotation_key=new_rotation_key
         )
         
-        if result.get('status') == 'success':
+        # 'pending' = no recommendations yet, calculation queued: not an error
+        if result.get('status') in ('success', 'pending'):
             recommendations = result.get('recommendations', [])
-            
+
             # Render the recommendations HTML using the template
             from django.template.loader import render_to_string
             recommendations_html = render_to_string('partials/recommendations_list.html', {
@@ -3776,9 +3777,10 @@ def get_user_recommendations_ajax(request):
             rotation_key=rotation_key
         )
         
-        if result.get('status') == 'success':
+        # 'pending' = no recommendations yet, calculation queued: not an error
+        if result.get('status') in ('success', 'pending'):
             recommendations = result.get('recommendations', [])
-            
+
             # Render the recommendations HTML using the template
             from django.template.loader import render_to_string
             recommendations_html = render_to_string('partials/recommendations_list.html', {
@@ -4356,6 +4358,7 @@ def update_banner_view(request):
     return render(request, "users/update_banner.html", {"form": form})
 
 @redirect_not_authenticated_user
+@require_POST  # destructive: never on GET
 def delete_banner_view(request):
     user = request.user
     if user.banner_picture:

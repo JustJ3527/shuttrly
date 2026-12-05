@@ -7,4 +7,5 @@ class PhotosConfig(AppConfig):
     
     def ready(self):
         """Import signals when the app is ready"""
-        import photos.faiss_signals
+        import photos.faiss_signals  # noqa: F401
+        import photos.signals  # noqa: F401

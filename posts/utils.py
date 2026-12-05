@@ -11,6 +11,33 @@ from .models import Post, PostLike, PostSave, PostComment
 User = get_user_model()
 
 
+def visible_posts_q(user) -> models.Q:
+    """
+    Q filter of the posts `user` is allowed to see.
+
+    - own posts: always
+    - 'public' posts: if the author's account is public, or the viewer follows the author
+    - 'friends' posts: if author and viewer follow each other (CustomUser.get_friends)
+    - 'private' posts: author only
+    Anonymous users only see public posts of public accounts.
+    """
+    public_q = models.Q(visibility="public", author__is_private=False)
+    if user is None or not user.is_authenticated:
+        return public_q
+    following_ids = list(user.get_following().values_list("id", flat=True))
+    friend_ids = list(user.get_friends().values_list("id", flat=True))
+    return (
+        models.Q(author=user)
+        | public_q
+        | models.Q(visibility="public", author_id__in=following_ids)
+        | models.Q(visibility="friends", author_id__in=friend_ids)
+    )
+
+
+def can_view_post(user, post) -> bool:
+    return Post.objects.filter(visible_posts_q(user), pk=post.pk).exists()
+
+
 def get_posts_by_hashtag(hashtag: str, user=None) -> List[Post]:
     """
     Get all posts containing a specific hashtag
@@ -27,13 +54,7 @@ def get_posts_by_hashtag(hashtag: str, user=None) -> List[Post]:
     
     posts = Post.objects.filter(tags__icontains=hashtag)
     
-    # Filter by visibility if user is provided
-    if user:
-        posts = posts.filter(
-            models.Q(visibility='public') |
-            models.Q(author=user) |
-            models.Q(visibility='friends', author__in=user.friends.all())
-        )
+    posts = posts.filter(visible_posts_q(user))
     
     return posts.order_by('-published_at')
 
@@ -254,8 +275,7 @@ def get_user_feed_posts(user: User, page: int = 1, per_page: int = 20) -> dict:
     # Get posts based on user's preferences and following
     # For now, get public posts and user's own posts
     posts = Post.objects.filter(
-        models.Q(visibility='public') |
-        models.Q(author=user)
+        visible_posts_q(user)
     ).select_related('author', 'content_type').prefetch_related('photos')
     
     # Order by engagement and recency

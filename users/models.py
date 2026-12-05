@@ -19,17 +19,47 @@ from django.core.exceptions import ValidationError
 from .constants import EMAIL_CODE_EXPIRY_SECONDS
 
 
+def _user_folder(instance):
+    # A user created together with a picture has no id yet
+    return str(instance.pk) if instance.pk else "unassigned"
+
+
 def user_profile_picture_path(instance, filename):
     ext = filename.split(".")[-1]
-    unique_id = uuid4().hex
-    filename = f"{unique_id}.{ext}"
-    return os.path.join("profiles", str(instance.id), "profile_pictures", filename)
+    filename = f"{uuid4().hex}.{ext}"
+    return os.path.join("profiles", _user_folder(instance), "profile_pictures", filename)
+
 
 def user_banner_picture_path(instance, filename):
     ext = filename.split(".")[-1]
-    unique_id = uuid4().hex
-    filename = f"{unique_id}.{ext}"
-    return os.path.join("profiles", str(instance.id), "banner_pictures", filename)
+    filename = f"{uuid4().hex}.{ext}"
+    return os.path.join("profiles", _user_folder(instance), "banner_pictures", filename)
+
+
+_IMAGE_FORMATS = {
+    ".jpg": "JPEG",
+    ".jpeg": "JPEG",
+    ".png": "PNG",
+    ".gif": "GIF",
+    ".bmp": "BMP",
+    ".tiff": "TIFF",
+}
+
+
+def _resize_image_file(field_file, max_size):
+    """Downscale an uploaded image in place (only called when the file is new)."""
+    try:
+        img = Image.open(field_file.path)
+        img.thumbnail(max_size, Image.Resampling.LANCZOS)
+        ext = os.path.splitext(field_file.name)[1].lower()
+        img.save(
+            field_file.path,
+            format=_IMAGE_FORMATS.get(ext, "JPEG"),
+            optimize=True,
+            quality=70,
+        )
+    except Exception as e:
+        print(f"⚠️ Error resizing image: {e}")
 
 
 class CustomUserManager(BaseUserManager):
@@ -81,93 +111,46 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         # Validate the model before saving
         self.clean()
 
-        # PROFILE PICTURE
-        # Keep track of the previous profile picture path for delayed deletion
-        old_profile_picture_path = None
-        try:
-            if self.pk:  # Only for existing users
-                old_user = CustomUser.objects.get(pk=self.pk)
-                if (
-                    old_user.profile_picture
-                    and old_user.profile_picture.name != "profiles/default.jpg"
-                ):
-                    old_profile_picture_path = old_user.profile_picture.name
-        except CustomUser.DoesNotExist:
-            old_profile_picture_path = None
-
-        super().save(*args, **kwargs)  # Save the user first
-
-        # If the photo changed and is not the default image, schedule old file for deletion
-        if (
-            old_profile_picture_path
-            and self.profile_picture
-            and old_profile_picture_path != self.profile_picture.name
+        # Fast path: partial saves that don't touch the images (e.g. is_online,
+        # last_login) must not re-read the row nor re-encode the pictures.
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None and not (
+            {"profile_picture", "banner_picture"} & set(update_fields)
         ):
+            return super().save(*args, **kwargs)
 
-            # Import here to avoid circular imports
-            from .utils import schedule_profile_picture_deletion
-
-            delay = getattr(settings, "PROFILE_PICTURE_DELETION_DELAY_SECONDS", 86400)
-
-            schedule_profile_picture_deletion(old_profile_picture_path, seconds=delay)
-            print(
-                f"🗓️ Scheduled deletion of old profile picture: {old_profile_picture_path}"
+        old_profile_picture = None
+        old_banner_picture = None
+        if self.pk:
+            old = (
+                CustomUser.objects.filter(pk=self.pk)
+                .values("profile_picture", "banner_picture")
+                .first()
             )
+            if old:
+                old_profile_picture = old["profile_picture"] or None
+                old_banner_picture = old["banner_picture"] or None
 
-        # Resize the new image (if not default)
-        if self.profile_picture and self.profile_picture.name != "profiles/default.jpg":
-            try:
-                img = Image.open(self.profile_picture.path)
+        super().save(*args, **kwargs)
 
-                max_size = (450, 450)
-                img.thumbnail(max_size, Image.Resampling.LANCZOS)
+        new_profile_picture = self.profile_picture.name if self.profile_picture else None
+        new_banner_picture = self.banner_picture.name if self.banner_picture else None
 
-                # Extract lowercase extension
-                ext = os.path.splitext(self.profile_picture.name)[1].lower()
-                format_map = {
-                    ".jpg": "JPEG",
-                    ".jpeg": "JPEG",
-                    ".png": "PNG",
-                    ".gif": "GIF",
-                    ".bmp": "BMP",
-                    ".tiff": "TIFF",
-                }
-                img_format = format_map.get(ext, "JPEG")
-                img.save(
-                    self.profile_picture.path,
-                    format=img_format,
-                    optimize=True,
-                    quality=70,
-                )
-            except Exception as e:
-                print(f"⚠️ Error resizing image: {e}")
-        
-        # BANNER PICTURE
-        if self.banner_picture:
-            try:
-                img = Image.open(self.banner_picture.path)
+        # PROFILE PICTURE: only when it actually changed
+        if new_profile_picture != old_profile_picture:
+            # Schedule deletion of the previous file (not the shared default image)
+            if old_profile_picture and old_profile_picture != "profiles/default.jpg":
+                from .utils import schedule_profile_picture_deletion
 
-                max_size = (1280, 720)
-                img.thumbnail(max_size, Image.Resampling.LANCZOS)
+                delay = getattr(settings, "PROFILE_PICTURE_DELETION_DELAY_SECONDS", 86400)
+                schedule_profile_picture_deletion(old_profile_picture, seconds=delay)
 
-                ext = os.path.splitext(self.banner_picture.name)[1].lower()
-                format_map = {
-                    ".jpg": "JPEG",
-                    ".jpeg": "JPEG",
-                    ".png": "PNG",
-                    ".gif": "GIF",
-                    ".bmp": "BMP",
-                    ".tiff": "TIFF",
-                }
-                img_format = format_map.get(ext, "JPEG")
-                img.save(
-                    self.banner_picture.path,
-                    format=img_format,
-                    optimize=True,
-                    quality=70,
-                )
-            except Exception as e:
-                print(f"⚠️ Error resizing image: {e}")
+            if new_profile_picture and new_profile_picture != "profiles/default.jpg":
+                _resize_image_file(self.profile_picture, (450, 450))
+
+        # BANNER PICTURE: only when it actually changed
+        if new_banner_picture and new_banner_picture != old_banner_picture:
+            _resize_image_file(self.banner_picture, (1280, 720))
 
     # Basic identity fields
     email = models.EmailField(unique=True, blank=True, null=True)
@@ -196,6 +179,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     date_joined = models.DateTimeField(default=timezone.now)
     last_login_date = models.DateTimeField(blank=True, null=True)
     is_online = models.BooleanField(default=False)
+    last_seen = models.DateTimeField(blank=True, null=True)
 
     # Email verification
     is_email_verified = models.BooleanField(default=False)

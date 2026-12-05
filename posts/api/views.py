@@ -11,6 +11,7 @@ from django.contrib.auth import get_user_model
 from django.shortcuts import get_object_or_404
 
 from posts.models import Post
+from posts.utils import visible_posts_q
 from .serializers import PostSerializer, PostListSerializer
 
 User = get_user_model()
@@ -35,22 +36,7 @@ class UserPostsAPIView(generics.ListAPIView):
         username = self.kwargs.get('username')
         user = get_object_or_404(User, username=username)
         
-        # Check if current user can see private posts
-        if self.request.user.is_authenticated and self.request.user == user:
-            # User viewing their own posts - show all
-            queryset = Post.objects.filter(author=user)
-        elif self.request.user.is_authenticated:
-            # Check if following or if posts are public
-            queryset = Post.objects.filter(
-                author=user,
-                visibility__in=['public', 'friends']
-            )
-        else:
-            # Anonymous user - only public posts
-            queryset = Post.objects.filter(
-                author=user,
-                visibility='public'
-            )
+        queryset = Post.objects.filter(visible_posts_q(self.request.user), author=user)
         
         return queryset.select_related('author').prefetch_related('photos').order_by('-published_at', '-created_at')
     
@@ -72,9 +58,8 @@ class PostListAPIView(generics.ListAPIView):
         """Get posts for the authenticated user"""
         user = self.request.user
         
-        # Get posts from users the current user follows or public posts
         queryset = Post.objects.filter(
-            visibility__in=['public', 'friends']
+            visible_posts_q(user)
         ).select_related('author').prefetch_related('photos').order_by('-published_at', '-created_at')
         
         return queryset
@@ -91,7 +76,10 @@ class PostDetailAPIView(generics.RetrieveAPIView):
     serializer_class = PostSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
     authentication_classes = [JWTAuthentication, SessionAuthentication]
-    queryset = Post.objects.all()
+
+    def get_queryset(self):
+        """Only posts the requester is allowed to see (404 otherwise)"""
+        return Post.objects.filter(visible_posts_q(self.request.user))
     
     def get_serializer_context(self):
         """Add request to serializer context"""

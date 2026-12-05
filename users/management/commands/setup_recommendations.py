@@ -105,6 +105,34 @@ class Command(BaseCommand):
                 self.style.WARNING(f'⚠ Task already exists: {task_name}')
             )
         
+        # Maintenance tasks (every 5 minutes)
+        five_minutes, _ = IntervalSchedule.objects.get_or_create(
+            every=5,
+            period=IntervalSchedule.MINUTES,
+        )
+        maintenance_tasks = [
+            ('mark_inactive_users_offline', 'users.tasks.mark_inactive_users_offline',
+             'Set is_online=False for users inactive for 5 minutes'),
+            ('process_pending_file_deletions', 'users.tasks.process_pending_file_deletions',
+             'Delete old profile pictures once their deletion date has passed'),
+        ]
+        for task_name, task_path, description in maintenance_tasks:
+            if force or not PeriodicTask.objects.filter(name=task_name).exists():
+                PeriodicTask.objects.update_or_create(
+                    name=task_name,
+                    defaults={
+                        'task': task_path,
+                        'interval': five_minutes,
+                        'args': '[]',
+                        'kwargs': '{}',
+                        'enabled': True,
+                        'description': description,
+                    }
+                )
+                self.stdout.write(self.style.SUCCESS(f'✓ Created/Updated task: {task_name}'))
+            else:
+                self.stdout.write(self.style.WARNING(f'⚠ Task already exists: {task_name}'))
+
         # Trigger initial calculation for all users
         self.stdout.write('Triggering initial recommendation calculation...')
         try:

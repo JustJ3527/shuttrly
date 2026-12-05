@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db.models import Q
 from .models import Photo
 import math
@@ -26,7 +27,7 @@ class CLIPModelSingleton:
         if self._model is None:
             print("🔄 Loading CLIP model (first time only)...")
             # Set cache directory to avoid repeated downloads
-            cache_dir = os.path.join(os.getcwd(), "models_cache")
+            cache_dir = os.path.join(settings.BASE_DIR, "models_cache")
             os.makedirs(cache_dir, exist_ok=True)
             
             self._model = CLIPModel.from_pretrained(

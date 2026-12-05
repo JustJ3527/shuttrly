@@ -1,0 +1,11 @@
+<div class="trending-hashtags">
+    <h5><i class="fas fa-fire"></i> Trending hashtags</h5>
+    {% for hashtag in trending_hashtags %}
+    <a href="{% url 'posts:hashtag_posts' hashtag.hashtag %}" class="hashtag-item">
+        <span class="hashtag-name">#{{ hashtag.hashtag }}</span>
+        <span class="hashtag-count">{{ hashtag.count }} posts</span>
+    </a>
+    {% empty %}
+    <p class="text-muted small">No trending hashtags yet</p>
+    {% endfor %}
+</div>

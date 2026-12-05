@@ -1,0 +1,11 @@
+{% if posts.has_other_pages %}
+<nav class="d-flex justify-content-center gap-2 py-3">
+    {% if posts.has_previous %}
+    <a class="btn btn-outline-primary" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ posts.previous_page_number }}">&larr; Previous</a>
+    {% endif %}
+    <span class="align-self-center">Page {{ posts.number }} / {{ posts.paginator.num_pages }}</span>
+    {% if posts.has_next %}
+    <a class="btn btn-outline-primary" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ posts.next_page_number }}">Next &rarr;</a>
+    {% endif %}
+</nav>
+{% endif %}

@@ -159,6 +159,9 @@ class Post(models.Model):
     
     def increment_views(self, user=None, request=None):
         """Increment view count with unique tracking"""
+        # Views pass request.user, which is AnonymousUser (not None) for visitors
+        if user is not None and not getattr(user, "is_authenticated", False):
+            user = None
         try:
             # Get session key and IP address
             session_key = None

@@ -247,8 +247,17 @@ def get_user_recommendations_for_display(user_id, limit=4, rotation_key=None):
         ).select_related('recommended_user').order_by('position')[:30]
         
         if not recommendations.exists():
-            # No recommendations in database, trigger calculation
-            calculate_user_recommendations_task.delay(user_id)
+            # No recommendations yet: queue ONE calculation (this runs on every
+            # page render through the context processor). cache.add is atomic
+            # and only succeeds if no calculation was queued in the last 10 min.
+            if cache.add(f"recommendations_pending_{user_id}", True, timeout=600):
+                try:
+                    calculate_user_recommendations_task.apply_async(
+                        args=[user_id], retry=False
+                    )
+                except Exception as exc:  # broker down: never break the page
+                    cache.delete(f"recommendations_pending_{user_id}")
+                    logger.warning(f"Could not queue recommendations for {user_id}: {exc}")
             return {
                 'status': 'pending',
                 'message': 'No recommendations available, calculation started',
@@ -478,3 +487,44 @@ def cleanup_old_recommendations(self):
     except Exception as exc:
         logger.error(f"Error cleaning up old recommendations: {exc}")
         return f"Error cleaning up old recommendations: {exc}"
+
+
+OFFLINE_AFTER_MINUTES = 5
+
+
+@shared_task
+def mark_inactive_users_offline():
+    """Set is_online=False for users without activity for OFFLINE_AFTER_MINUTES."""
+    from datetime import timedelta
+    from django.db.models import Q
+
+    cutoff = timezone.now() - timedelta(minutes=OFFLINE_AFTER_MINUTES)
+    count = User.objects.filter(is_online=True).filter(
+        Q(last_seen__lt=cutoff) | Q(last_seen__isnull=True)
+    ).update(is_online=False)
+    return {"status": "success", "marked_offline": count}
+
+
+@shared_task
+def process_pending_file_deletions():
+    """Delete old profile pictures whose scheduled deletion date has passed."""
+    import os
+    from django.conf import settings
+    from users.models import PendingFileDeletion
+
+    deleted = 0
+    for pending in PendingFileDeletion.objects.filter(scheduled_deletion__lte=timezone.now()):
+        # Never delete a file that a user still uses (e.g. picture restored by an admin)
+        still_used = User.objects.filter(profile_picture=pending.file_path).exists()
+        if not still_used:
+            for rel_path in filter(None, [pending.file_path, pending.trash_path]):
+                full_path = os.path.join(settings.MEDIA_ROOT, rel_path)
+                try:
+                    if os.path.isfile(full_path):
+                        os.remove(full_path)
+                        deleted += 1
+                except OSError as exc:
+                    logger.error(f"Could not delete {full_path}: {exc}")
+        pending.delete()
+    return {"status": "success", "deleted_files": deleted}
+

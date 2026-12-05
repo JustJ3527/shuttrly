@@ -10,7 +10,6 @@ from django.http import JsonResponse, Http404
 from django.core.paginator import Paginator
 from django.db.models import Q, F
 from django.views.decorators.http import require_POST
-from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import (
     ListView,
     DetailView,
@@ -30,6 +29,8 @@ from .forms import (
     PostBulkActionForm,
 )
 from .utils import (
+    visible_posts_q,
+    can_view_post,
     toggle_post_like,
     toggle_post_save,
     delete_post_comment,
@@ -61,7 +62,7 @@ class PostListView(ListView):
             'comments__user',
             'likes',
             'saves'
-        ).filter(visibility='public')
+        ).filter(visible_posts_q(self.request.user))
         
         # Apply search filters
         search_query = self.request.GET.get('q', '')
@@ -131,13 +132,7 @@ class UserProfilePostsView(ListView):
         user = get_object_or_404(CustomUser, username=username)
         
         # Check if current user can see private posts
-        if self.request.user == user:
-            queryset = Post.objects.filter(author=user)
-        else:
-            queryset = Post.objects.filter(
-                author=user,
-                visibility__in=['public', 'friends']
-            )
+        queryset = Post.objects.filter(visible_posts_q(self.request.user), author=user)
         
         return queryset.select_related('author', 'content_type').prefetch_related('photos')
     
@@ -169,14 +164,9 @@ class PostDetailView(DetailView):
         """Get post and check visibility permissions"""
         post = super().get_object(queryset)
         
-        # Check visibility permissions
-        if post.visibility == 'private' and self.request.user != post.author:
+        # Check visibility permissions (privacy of the post and of the account)
+        if not can_view_post(self.request.user, post):
             raise Http404("Post not found")
-        elif post.visibility == 'friends' and self.request.user != post.author:
-            # Check if users are friends (implement your friendship logic here)
-            if not self.request.user.is_authenticated:
-                raise Http404("Post not found")
-            # Add friendship check logic here
         
         return post
     
@@ -567,14 +557,7 @@ def post_search_view(request):
             posts = posts.order_by('-published_at')
         
         # Filter by visibility
-        if request.user.is_authenticated:
-            posts = posts.filter(
-                Q(visibility='public') |
-                Q(author=request.user) |
-                Q(visibility='friends', author__in=request.user.friends.all())
-            )
-        else:
-            posts = posts.filter(visibility='public')
+        posts = posts.filter(visible_posts_q(request.user))
     
     # Paginate results
     paginator = Paginator(posts, 20)
@@ -653,7 +636,6 @@ def post_bulk_action_view(request):
 
 @login_required
 @require_POST
-@csrf_exempt
 def ajax_post_stats_view(request, post_id):
     """Get post statistics via AJAX"""
     try:
@@ -666,7 +648,6 @@ def ajax_post_stats_view(request, post_id):
 
 @login_required
 @require_POST
-@csrf_exempt
 def ajax_trending_hashtags_view(request):
     """Get trending hashtags via AJAX"""
     try:

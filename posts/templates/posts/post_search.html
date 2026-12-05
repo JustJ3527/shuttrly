@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Search posts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/posts.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="posts-container">
+    <div class="posts-header">
+        <h1><i class="fas fa-search"></i> Search posts</h1>
+    </div>
+    <div class="row">
+        <div class="col-lg-8">
+            <form method="get" class="search-form mb-4">
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Search</button>
+            </form>
+            <div class="posts-stream">
+                {% include 'posts/partials/_post_list.html' %}
+            </div>
+            {% include 'posts/_pagination.html' %}
+        </div>
+        <div class="col-lg-4">
+            {% include 'posts/_trending_sidebar.html' %}
+        </div>
+    </div>
+</div>
+{% endblock %}

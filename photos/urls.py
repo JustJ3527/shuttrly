@@ -45,6 +45,6 @@ urlpatterns = [
     path("collections/<int:collection_id>/reorder/", views.collection_reorder_photos, name="collection_reorder_photos"),
     # Tags
     path("tags/", views.tag_list, name="tag_list"),
-    path("tags/<str:tag_name>/", views.tag_detail, name="tag_detail"),
     path("tags/search/", views.search_by_tags, name="search_by_tags"),
+    path("tags/<str:tag_name>/", views.tag_detail, name="tag_detail"),
 ]

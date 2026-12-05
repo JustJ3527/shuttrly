@@ -49,12 +49,9 @@
                                     </div>
                                     <div class="col-md-3">
                                         <select class="form-select" name="sort">
-                                            <option value="recent" {% if request.GET.sort=='recent' %}selected{% endif
-                                                %}>Most Recent</option>
-                                            <option value="popular" {% if request.GET.sort=='popular' %}selected{% endif
-                                                %}>Most Popular</option>
-                                            <option value="trending" {% if request.GET.sort=='trending' %}selected{%
-                                                endif %}>Trending</option>
+                                            <option value="recent" {% if request.GET.sort == 'recent' %}selected{% endif %}>Most Recent</option>
+                                            <option value="popular" {% if request.GET.sort == 'popular' %}selected{% endif %}>Most Popular</option>
+                                            <option value="trending" {% if request.GET.sort == 'trending' %}selected{% endif %}>Trending</option>
                                         </select>
                                     </div>
                                     <div class="col-md-3">
@@ -117,8 +114,7 @@
                             </div>
                             <div class="stat-row">
                                 <span class="stat-label">Current Page</span>
-                                <span class="stat-value">{{ current_page|default:1 }} / {{ total_pages|default:1
-                                    }}</span>
+                                <span class="stat-value">{{ current_page|default:1 }} / {{ total_pages|default:1 }}</span>
                             </div>
                         </div>
                     </div>
@@ -153,9 +149,9 @@
         threshold: 0.1, // Trigger when 10% of the sentinel is visible
         rootMargin: '100px', // Start loading 100px before reaching the bottom
         pageSize: 12, // Number of posts per page
-        currentPage: {{ current_page|default: 1 }},
-    totalPages: { { total_pages |default: 1 } },
-    hasNext: { { has_next | yesno: "true,false" } },
+        currentPage: {{ current_page|default:1 }},
+    totalPages: {{ total_pages|default:1 }},
+    hasNext: {{ has_next|yesno:"true,false" }},
     isLoading: false,
         searchParams: new URLSearchParams(window.location.search)
 };

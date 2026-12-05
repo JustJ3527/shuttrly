@@ -986,6 +986,10 @@ def user_profile_full(request):
             "filename": user.profile_picture.name if user.profile_picture else None,
             "is_default": user.profile_picture.name == "profiles/default.jpg" if user.profile_picture else True,
         },
+        "banner_picture": {
+            "url": request.build_absolute_uri(user.banner_picture.url) if user.banner_picture else None,
+            "filename": user.banner_picture.name if user.banner_picture else None,
+        },
         "account_status": {
             "is_active": user.is_active,
             "is_staff": user.is_staff,
@@ -1048,6 +1052,11 @@ def user_profile_full(request):
             "data_retention_policy": "User data is retained according to GDPR requirements",
             "right_to_be_forgotten": "Available through account anonymization",
             "data_portability": "Available through API endpoints",
+        },
+        "social_statistics": {
+            "followers_count": user.get_followers().count(),
+            "following_count": user.get_following().count(),
+            "posts_count": user.get_posts_count(),
         }
     }
     

@@ -1,5 +1,4 @@
 # users/models.py - Version corrigée
-from this import d
 from django.db import models
 from django.contrib.auth.models import (
     AbstractBaseUser,
@@ -20,11 +19,17 @@ from django.core.exceptions import ValidationError
 from .constants import EMAIL_CODE_EXPIRY_SECONDS
 
 
-def user_directory_path(instance, filename):
+def user_profile_picture_path(instance, filename):
     ext = filename.split(".")[-1]
     unique_id = uuid4().hex
     filename = f"{unique_id}.{ext}"
-    return os.path.join("profiles", unique_id, filename)
+    return os.path.join("profiles", str(instance.id), "profile_pictures", filename)
+
+def user_banner_picture_path(instance, filename):
+    ext = filename.split(".")[-1]
+    unique_id = uuid4().hex
+    filename = f"{unique_id}.{ext}"
+    return os.path.join("profiles", str(instance.id), "banner_pictures", filename)
 
 
 class CustomUserManager(BaseUserManager):
@@ -76,6 +81,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         # Validate the model before saving
         self.clean()
 
+        # PROFILE PICTURE
         # Keep track of the previous profile picture path for delayed deletion
         old_profile_picture_path = None
         try:
@@ -135,6 +141,33 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
                 )
             except Exception as e:
                 print(f"⚠️ Error resizing image: {e}")
+        
+        # BANNER PICTURE
+        if self.banner_picture:
+            try:
+                img = Image.open(self.banner_picture.path)
+
+                max_size = (1280, 720)
+                img.thumbnail(max_size, Image.Resampling.LANCZOS)
+
+                ext = os.path.splitext(self.banner_picture.name)[1].lower()
+                format_map = {
+                    ".jpg": "JPEG",
+                    ".jpeg": "JPEG",
+                    ".png": "PNG",
+                    ".gif": "GIF",
+                    ".bmp": "BMP",
+                    ".tiff": "TIFF",
+                }
+                img_format = format_map.get(ext, "JPEG")
+                img.save(
+                    self.banner_picture.path,
+                    format=img_format,
+                    optimize=True,
+                    quality=70,
+                )
+            except Exception as e:
+                print(f"⚠️ Error resizing image: {e}")
 
     # Basic identity fields
     email = models.EmailField(unique=True, blank=True, null=True)
@@ -147,10 +180,10 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     bio = models.TextField(blank=True, null=True)
     is_private = models.BooleanField(default=False)
     profile_picture = models.ImageField(
-        upload_to=user_directory_path, default="profiles/default.jpg"
+        upload_to=user_profile_picture_path, default="profiles/default.jpg"
     )
-    banner = models.ImageField(
-        upload_to="banners/", blank=True, null=True
+    banner_picture = models.ImageField(
+        upload_to=user_banner_picture_path, blank=True, null=True
     )
 
     # IP tracking
@@ -221,6 +254,21 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
                     shutil.rmtree(folder)
         except Exception:
             # Never block user deletion/anonymization on file system errors
+            pass
+    def _remove_banner_picture_file(self):
+        """Remove profile picture file immediately (for deletion/anonymization)"""
+        try:
+            if (
+                self.banner_picture
+                and self.banner_picture.name
+            ):
+                file_path = self.banner_picture.path
+                if os.path.isfile(file_path):
+                    os.remove(file_path)
+                folder = os.path.dirname(file_path)
+                if os.path.isdir(folder) and not os.listdir(folder):
+                    shutil.rmtree(folder)
+        except Exception:
             pass
 
     def delete(self, *args, **kwargs):
@@ -338,7 +386,6 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         
     def get_followers(self):
         """Get users who follow this user"""
-        from .models import UserRelationship
         return CustomUser.objects.filter(
             relationships_from__to_user=self,
             relationships_from__relationship_type="follow"
@@ -346,7 +393,6 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         
     def get_following(self):
         """Get users this user follows"""
-        from .models import UserRelationship
         return CustomUser.objects.filter(
             relationships_to__from_user=self,
             relationships_to__relationship_type="follow"
@@ -361,7 +407,6 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         
     def get_close_friends(self):
         """Get users marked as close friend by this user"""
-        from .models import UserRelationship
         return CustomUser.objects.filter(
             relationships_to__from_user=self,
             relationships_to__relationship_type="close_friend"
@@ -369,7 +414,6 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         
     def is_following(self, user):
         """Check if this user is following another user"""
-        from .models import UserRelationship
         return UserRelationship.objects.filter(
             from_user=self,
             to_user=user,
@@ -378,7 +422,6 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     
     def is_followed_by(self, user):
         """Check if this user is followed by another user"""
-        from .models import UserRelationship
         return UserRelationship.objects.filter(
             from_user=user,
             to_user=self,
@@ -387,7 +430,6 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         
     def is_close_friend_of(self, user):
         """Check if this user is marked as close friend by another user"""
-        from .models import UserRelationship
         return UserRelationship.objects.filter(
             from_user=user,
             to_user=self,
@@ -413,7 +455,6 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     
     def has_pending_follow_request_to(self, user):
         """Check if this user has a pending follow request to another user"""
-        from .models import FollowRequest
         return FollowRequest.objects.filter(
             from_user=self,
             to_user=user,
@@ -422,7 +463,6 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     
     def has_pending_follow_request_from(self, user):
         """Check if this user has a pending follow request from another user"""
-        from .models import FollowRequest
         return FollowRequest.objects.filter(
             from_user=user,
             to_user=self,
@@ -431,7 +471,6 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     
     def get_pending_follow_requests(self):
         """Get all pending follow requests received by this user"""
-        from .models import FollowRequest
         return FollowRequest.objects.filter(
             to_user=self,
             status='pending'
@@ -450,7 +489,6 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
             return True
         
         # Check if there's an accepted follow request
-        from .models import FollowRequest
         accepted_request = FollowRequest.objects.filter(
             from_user=viewer,
             to_user=self,

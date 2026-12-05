@@ -216,6 +216,7 @@ class CustomUserUpdateForm(forms.ModelForm):
             "bio": "Biography",
             "is_private": "Private account",
             "profile_picture": "Profile picture",
+            "banner_picture": "Banner picture"
         }
         widgets = {
             "email": forms.EmailInput(
@@ -1189,6 +1190,14 @@ class AdvancedSecurityForm(forms.Form):
     pass
 
 
-# =============================================================================
-# EXISTING FORMS
-# =============================================================================
+
+class BannerForm(forms.ModelForm):
+    class Meta:
+        model = CustomUser
+        fields = ["banner_picture"]
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        if commit:
+            user.save()
+        return user

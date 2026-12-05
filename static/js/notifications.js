@@ -127,18 +127,18 @@ class NotificationsManager {
         this.loadNotifications();
     }
 
-    async loadNotificationCount() {
-        try {
-            const response = await fetch('/ajax/get-notification-count/');
-            const data = await response.json();
+    // async loadNotificationCount() {
+    //     try {
+    //         const response = await fetch('/ajax/get-notification-count/');
+    //         const data = await response.json();
             
-            if (data.success) {
-                this.updateNotificationBadge(data.count);
-            }
-        } catch (error) {
-            console.error('Error loading notification count:', error);
-        }
-    }
+    //         if (data.success) {
+    //             this.updateNotificationBadge(data.count);
+    //         }
+    //     } catch (error) {
+    //         console.error('Error loading notification count:', error);
+    //     }
+    // }
 
     updateNotificationBadge(count) {
         const badge = document.getElementById('notification-badge');

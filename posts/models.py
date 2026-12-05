@@ -300,15 +300,31 @@ class Post(models.Model):
         return deleted_count
     
     def get_cover_image_url(self):
-        """Get the cover image URL for the post"""
-        if self.post_type == 'single_photo':
-            return self.content_object.original_file.url
-        elif self.post_type == 'multiple_photos':
-            first_photo = self.photos.first()
-            if first_photo:
-                return first_photo.original_file.url
-        elif self.post_type == 'collection':
-            return self.content_object.get_cover_photo_url()
+        """Get the cover image URL for the post - always returns the first available photo"""
+        try:
+            if self.post_type == 'single_photo':
+                if self.content_object and hasattr(self.content_object, 'original_file'):
+                    return self.content_object.original_file.url
+            elif self.post_type == 'multiple_photos':
+                # Get first photo from ManyToMany relationship
+                first_photo = self.photos.all().first()
+                if first_photo and hasattr(first_photo, 'original_file'):
+                    return first_photo.original_file.url
+            elif self.post_type == 'collection':
+                if self.content_object and hasattr(self.content_object, 'get_cover_photo_url'):
+                    cover_url = self.content_object.get_cover_photo_url()
+                    if cover_url:
+                        return cover_url
+            
+            # Fallback: try to get any photo from the photos relationship
+            if self.photos.exists():
+                first_photo = self.photos.all().first()
+                if first_photo and hasattr(first_photo, 'original_file'):
+                    return first_photo.original_file.url
+        except Exception as e:
+            # Log error but don't break the API
+            print(f"Error getting cover image for post {self.id}: {e}")
+        
         return None
 
 

@@ -74,7 +74,7 @@ class RecommendationsManager {
             }
         } catch (error) {
             console.error('❌ Error refreshing recommendations:', error);
-            this.showToast('Error', `Failed to refresh recommendations: ${error.message}`, 'error');
+            this.showToast('ERROR', `Failed to refresh recommendations: ${error.message}`, 'error');
         } finally {
             this.hideLoadingState(loadingEl);
         }

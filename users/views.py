@@ -4308,3 +4308,63 @@ def get_profile_collections_ajax(request):
             'message': f'Failed to get collections: {str(e)}'
         }, status=500)
 
+
+
+
+
+
+
+
+# =============================================================================
+# NEW PROFILE EDIT VIEWS
+# =============================================================================
+
+from django.contrib.auth import get_user_model
+User = get_user_model()
+
+def settings_view(request):
+    return render(request, "users/settings/dashboard.html")
+
+
+# -------Banner Edit --------
+from users.forms import BannerForm
+import os
+@redirect_not_authenticated_user
+def update_banner_view(request):
+    if request.method == "POST":
+        form = BannerForm(request.POST, request.FILES, instance=request.user)
+
+        if form.is_valid():
+            old_banner = User.objects.filter(pk=request.user.pk).values_list("banner_picture", flat=True).first()
+            if old_banner:
+                old_banner = os.path.join("media", old_banner)
+
+            user = form.save()
+
+            if old_banner and user.banner_picture and user.banner_picture.path != old_banner:
+                if os.path.isfile(old_banner):
+                    try:
+                        os.remove(old_banner)
+                        print(f"Ancienne bannière supprimée : {old_banner}")
+                    except Exception as e:
+                        print(f"Erreur suppression bannière : {e}")
+
+            return redirect(f"/user/{request.user.username}/")
+
+    else:
+        form = BannerForm(instance=request.user)
+
+    return render(request, "users/update_banner.html", {"form": form})
+
+@redirect_not_authenticated_user
+def delete_banner_view(request):
+    user = request.user
+    if user.banner_picture:
+        # Supprimer le fichier du disque
+        banner_path = user.banner_picture.path
+        if os.path.isfile(banner_path):
+            os.remove(banner_path)
+        # Supprimer la référence dans la base
+        user.banner_picture = None
+        user.save()
+    return redirect(f"/user/{request.user.username}/")

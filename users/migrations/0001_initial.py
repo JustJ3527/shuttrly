@@ -30,7 +30,7 @@ class Migration(migrations.Migration):
                 ('date_of_birth', models.DateField(blank=True, null=True)),
                 ('bio', models.TextField(blank=True, null=True)),
                 ('is_private', models.BooleanField(default=False)),
-                ('profile_picture', models.ImageField(default='profiles/default.jpg', upload_to=users.models.user_directory_path)),
+                ('profile_picture', models.ImageField(default='profiles/default.jpg', upload_to=users.models.user_profile_picture_path)),
                 ('ip_address', models.GenericIPAddressField(blank=True, null=True)),
                 ('last_login_ip', models.GenericIPAddressField(blank=True, null=True)),
                 ('is_active', models.BooleanField(default=True)),

@@ -38,6 +38,7 @@ urlpatterns = [
     # API
     path("api/v1/", include("users.api.urls")),
     path("api/v1/photos/", include("photos.api.urls")),
+    path("api/v1/", include("posts.api.urls")),
 ]
 
 if settings.DEBUG:

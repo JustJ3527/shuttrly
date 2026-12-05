@@ -450,6 +450,7 @@ def photo_detail(request, photo_id):
         "photo": photo,
         "similar_photos": similar_photos,
         "user_is_private": user_is_private,
+        "mapbox_token": settings.MAPBOX_TOKEN,
     }
     return render(request, "photos/detail.html", context)
 

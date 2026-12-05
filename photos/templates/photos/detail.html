@@ -39,9 +39,72 @@
         width: 100%;
     }
     
-    /* Enhanced text readability */
+    /* Enhanced text readability with gradient */
     .photo-title {
         color: var(--text-default);
+    }
+    
+    /* Gradient text using dominant colors - Animated version with all 5 colors */
+    .gradient-text {
+        background: linear-gradient(135deg, 
+            {{ photo.dominant_color_1|default:'var(--primary-default)' }} 0%, 
+            {{ photo.dominant_color_2|default:'var(--accent-default)' }} 20%, 
+            {{ photo.dominant_color_3|default:'var(--accent-default)' }} 40%, 
+            {{ photo.dominant_color_4|default:'var(--accent-default)' }} 60%, 
+            {{ photo.dominant_color_5|default:'var(--accent-default)' }} 80%,
+            {{ photo.dominant_color_1|default:'var(--primary-default)' }} 100%);
+        background-size: 200% 200%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 700;
+        font-size: 2.5rem;
+        line-height: 1.2;
+        transition: all 0.4s ease;
+        position: relative;
+        background-position: 500% 500%;
+        text-transform: capitalize;
+    }
+    
+    /* Fallback for browsers that don't support background-clip: text */
+    .gradient-text::before {
+        content: attr(data-text);
+        position: absolute;
+        top: 0;
+        left: 0;
+        background: linear-gradient(135deg, 
+            {{ photo.dominant_color_1|default:'#6366f1' }} 0%, 
+            {{ photo.dominant_color_2|default:'#8b5cf6' }} 20%, 
+            {{ photo.dominant_color_3|default:'#ec4899' }} 40%, 
+            {{ photo.dominant_color_4|default:'#f59e0b' }} 60%, 
+            {{ photo.dominant_color_5|default:'#10b981' }} 80%,
+            {{ photo.dominant_color_1|default:'#6366f1' }} 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        z-index: -1;
+    }
+    
+    /* Alternative subtle gradient for better readability - Uses 4 dominant colors */
+    .gradient-text-subtle {
+        background: linear-gradient(135deg, 
+            {{ photo.dominant_color_1|default:'#6366f1' }} 0%, 
+            {{ photo.dominant_color_2|default:'#8b5cf6' }} 30%, 
+            {{ photo.dominant_color_3|default:'#ec4899' }} 60%, 
+            {{ photo.dominant_color_4|default:'#f59e0b' }} 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 600;
+        font-size: 2.2rem;
+        line-height: 1.3;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .gradient-text-subtle:hover {
+        transform: scale(1.01);
+        filter: brightness(1.05);
     }
     
     /* Enhanced card backgrounds */
@@ -53,6 +116,16 @@
         /* border-radius: 15px; */
         /* padding: 20px; */
         margin-bottom: 20px;
+    }
+
+    .photo-display {
+        background: linear-gradient(135deg, 
+        {{ photo.dominant_color_1|default:'#6366f1' }} 0%, 
+        {{ photo.dominant_color_2|default:'#8b5cf6' }} 20%, 
+        {{ photo.dominant_color_3|default:'#ec4899' }} 40%, 
+        {{ photo.dominant_color_4|default:'#f59e0b' }} 60%, 
+        {{ photo.dominant_color_5|default:'#10b981' }} 80%,
+        {{ photo.dominant_color_1|default:'#6366f1' }} 100%);
     }
     
     /* Enhanced similar photos */
@@ -124,7 +197,11 @@
                         <div class="photo-actions-bar">
                             <div class="row align-items-center">
                                 <div class="col-md-6">
-                                    <h1 class="photo-title gradient-text">{{ photo.title|default:"Untitled" }}</h1>
+                                    <!-- Gradient title using photo's dominant colors -->
+                                    <!-- Change class to 'gradient-text-subtle' for a more subtle effect -->
+                                    <h1 class="photo-title gradient-text" data-text="{{ photo.title|default:'Untitled' }}">{{ photo.title|default:"Untitled" }}</h1>
+                                    <h2>Colors:</h2>
+                                    <p><span style="color: {{ photo.dominant_color_1 }};">{{ photo.dominant_color_1 }}</span>, <span style="color: {{ photo.dominant_color_2 }};">{{ photo.dominant_color_2 }}</span>, <span style="color: {{ photo.dominant_color_3 }};">{{ photo.dominant_color_3 }}</span>, <span style="color: {{ photo.dominant_color_4 }};">{{ photo.dominant_color_4 }}</span>, <span style="color: {{ photo.dominant_color_5 }};">{{ photo.dominant_color_5 }}</span></p>
                                     {% if photo.description %}
                                         <p class="photo-description">{{ photo.description }}</p>
                                     {% endif %}
@@ -527,7 +604,7 @@
     const primaryDefault = getComputedStyle(root).getPropertyValue('--primary-default').trim();
     const accentDefault = getComputedStyle(root).getPropertyValue('--accent-default').trim();
     
-    mapboxgl.accessToken = 'pk.eyJ1IjoianVsYXRuIiwiYSI6ImNtZXE3Ym9icDB3aDEya3F2bHlmM2ZlM2wifQ.MW0v1wXeWK71wQKO7g8gzQ';
+    mapboxgl.accessToken = '{{ mapbox_token|escapejs }}';
     
     const map = new mapboxgl.Map({
         container: 'map',
@@ -551,3 +628,4 @@
 </script>
 {% endif %}
 {% endblock %}
+

@@ -39,7 +39,9 @@ ALLOWED_HOSTS = [
     "10.101.4.216",
     "testserver",
     "192.168.1.65",
-    "192.168.1.73"
+    "192.168.1.73",
+    "172.20.10.4",
+    "10.1.167.253",
 ]
 
 AUTH_USER_MODEL = "users.CustomUser"
@@ -194,6 +196,9 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="")
+
+# Mapbox public token (photo detail map), defined in .env
+MAPBOX_TOKEN = env("MAPBOX_TOKEN", default="")
 
 # veriables
 # settings.py

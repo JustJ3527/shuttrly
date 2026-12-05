@@ -2,8 +2,8 @@
     <!-- Profile Header with Banner -->
      <div class="profile-header">
         <div class="profile-banner">
-            {% if profile_user.banner %}
-                <img src="{{ profile_user.banner.url }}" alt="Profile banner" class="banner-img">
+            {% if profile_user.banner_picture %}
+                <img src="{{ profile_user.banner_picture.url }}" alt="Profile banner" class="banner-img">
             {% else %}
                 <div class="banner-placeholder"></div>
             {% endif %}
@@ -28,10 +28,10 @@
                         <i class="fas fa-share"></i>
                         <span>Share Profile</span>
                     </div>
-                    <div class="dropdown-item" data-action="settings">
+                    <a href="{% url 'update_banner' %}"><div class="dropdown-item" data-action="settings">
                         <i class="fas fa-cog"></i>
                         <span>Banner Settings</span>
-                    </div>
+                    </div></a>
                 </div>
             </div>
         </div>
@@ -45,15 +45,22 @@
                 {% else %}
                     <div class="profile-picture-placeholder"></div>
                 {% endif %}
-                <div class="profile-edit-container">
-                    <button class="btn btn-edit-profile btn-rectangle btn-secondary" id="btn-edit-profile">
-                        Edit profile
-                    </button>
-                    <button class="btn btn-share-profile btn-rectangle btn-secondary" id="btn-share-profile">
-                        Share profile
-                    </button>
+                <div class="profile-stats-container">
+                    <div class="profile-stats-item">
+                        <h4 class="profile-stats-title clickable-stat">Posts</h4>
+                        <p class="profile-stats-value" id="posts-count-{{ profile_user.username }}">{{ profile_user.get_posts_count }}</p>
+                    </div>
+                    <div class="profile-stats-item clickable-stat" data-type="followers" data-username="{{ profile_user.username }}">
+                        <h4 class="profile-stats-title">Followers</h4>
+                        <p class="profile-stats-value" id="followers-count-{{ profile_user.username }}">{{ profile_user.get_followers.count }}</p>
+                    </div>
+                    <div class="profile-stats-item clickable-stat" data-type="following" data-username="{{ profile_user.username}}">
+                        <h4 class="profile-stats-title">Following</h4>
+                        <p class="profile-stats-value" id="following-count-{{ profile_user.username }}">{{ profile_user.get_following.count }}</p>
+                    </div>
                 </div>
             </div>
+
             <div class="profile-info">
                 <div class="profile-name-section">
                     <h1 class="profile-name">
@@ -68,20 +75,14 @@
                         <div class="profile-bio">{{ profile_user.bio|linebreaks }}</div>
                     {% endif %}
                 </div>
-                 <div class="profile-social-stats">
-                     <div class="profile-social-stat-item">
-                         <h4 class="profile-social-stat-item-title">Posts</h4>
-                         <p class="profile-social-stat-item-value" id="posts-count-{{ profile_user.username }}">{{ profile_user.get_posts_count }}</p>
-                     </div>
-                     <div class="profile-social-stat-item clickable-stat" data-type="followers" data-username="{{ profile_user.username }}">
-                         <h4 class="profile-social-stat-item-title">Followers</h4>
-                         <p class="profile-social-stat-item-value" id="followers-count-{{ profile_user.username }}">{{ profile_user.get_followers.count }}</p>
-                     </div>
-                     <div class="profile-social-stat-item clickable-stat" data-type="following" data-username="{{ profile_user.username }}">
-                         <h4 class="profile-social-stat-item-title">Following</h4>
-                         <p class="profile-social-stat-item-value" id="following-count-{{ profile_user.username }}">{{ profile_user.get_following.count }}</p>
-                     </div>
-                 </div>
+                <div class="profile-edit-container">
+                    <button class="btn btn-edit-profile btn-rectangle btn-secondary" id="btn-edit-profile">
+                        Edit profile
+                    </button>
+                    <button class="btn btn-share-profile btn-rectangle btn-secondary" id="btn-share-profile">
+                        Share profile
+                    </button>
+                </div>
             </div>
         </div>
      </div>

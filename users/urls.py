@@ -230,4 +230,9 @@ urlpatterns = [
         get_profile_collections_ajax,
         name="get_profile_collections_ajax",
     ),
+    path("account/settings/", settings_view, name="dashboard"),
+
+
+    path("update-banner/", update_banner_view, name="update_banner"),
+    path("delete-banner/", delete_banner_view, name="delete_banner"),
 ]

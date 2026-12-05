@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h2>Modifier la bannière</h2>
+
+  <form method="post" enctype="multipart/form-data" accept="image/*">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Mettre à jour</button>
+  </form>
+
+  <div id="banner-container" style="margin-top: 20px;">
+    {% if user.banner_picture %}
+      <p>Bannière actuelle :</p>
+      <div class="banner-wrapper">
+        <img id="banner-preview" 
+             src="{{ user.banner_picture.url }}" 
+             alt="Bannière" 
+             class="banner-image">
+        <div id="preview-badge" class="preview-badge">Aperçu</div>
+      </div>
+    {% else %}
+      <div class="banner-wrapper">
+        <img id="banner-preview" 
+             src="" 
+             alt="Aucune bannière" 
+             class="banner-image" 
+             style="display:none;">
+        <div id="preview-badge" class="preview-badge">Aperçu</div>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if user.banner_picture %}
+    <form method="post" action="{% url 'delete_banner' %}" style="margin-top: 10px;">
+      {% csrf_token %}
+      <button type="submit">Supprimer la bannière</button>
+    </form>
+  {% endif %}
+
+  <style>
+    .banner-wrapper {
+      position: relative;
+      display: inline-block;
+      border-radius: 10px;
+      overflow: hidden;
+      max-width: 400px;
+    }
+
+    .banner-image {
+      width: 100%;
+      display: block;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .preview-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.4);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      display: none;
+      user-select: none;
+    }
+  </style>
+
+  <script>
+    const input = document.querySelector('input[type="file"]');
+    const previewImg = document.getElementById('banner-preview');
+    const badge = document.getElementById('preview-badge');
+
+    if (input && previewImg) {
+      input.addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file && file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            previewImg.style.display = 'block'; // s'affiche même si pas de bannière
+            badge.style.display = 'inline-block'; // affiche le badge
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+  </script>
+{% endblock %}

@@ -78,7 +78,6 @@
     max-height: 80vh;
     aspect-ratio: initial;
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
     transition: all var(--transition-normal);
 }
 
@@ -476,8 +475,7 @@
 }
 
 .similar-photo-item:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
 }
 
 /* Similar photo image container */

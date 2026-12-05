@@ -72,7 +72,7 @@
   --main-content-margin-right-mobile: 0;
   --main-content-padding-desktop: 3rem 4rem;
   --main-content-padding-tablet: 2rem 3rem;
-  --main-content-padding-mobile: calc(var(--mobile-navbar-height, 5rem) + .75rem) 1rem 2rem 1rem;
+  --main-content-padding-mobile: calc(var(--mobile-navbar-height, 5rem)) 0 0 0;
   /* Footer margins and padding */
   --footer-margin-left-desktop: 20rem;
   --footer-margin-left-tablet: 15rem;
@@ -405,7 +405,6 @@ p {
   top: 0;
   z-index: 1000;
   padding: 2rem 1rem;
-  border-right: 1px solid var(--background-200);
 }
 
 .navbar-separator {
@@ -574,7 +573,6 @@ p {
   flex: 1;
   margin-left: var(--main-content-margin-left-desktop);
   margin-right: var(--main-content-margin-right-desktop);
-  padding: var(--main-content-padding-desktop);
   min-height: 100vh;
   box-sizing: border-box;
   max-width: 1440px;
@@ -665,7 +663,6 @@ p {
   padding: 4rem 1rem 2rem 1rem;
   color: var(--text-50);
   overflow-y: auto;
-  border-left: 1px solid var(--background-200);
 }
 
 .sidebar p {
@@ -1050,7 +1047,6 @@ footer {
   .main-content {
     margin-left: var(--main-content-margin-left-desktop);
     margin-right: var(--main-content-margin-right-desktop);
-    padding: var(--main-content-padding-desktop);
   }
   footer {
     margin-left: var(--footer-margin-left-desktop);

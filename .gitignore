@@ -19,7 +19,8 @@ env/
 # Django
 db.sqlite3
 media/
-staticfiles/           # si tu collectes en local (STATIC_ROOT)
+# si tu collectes en local (STATIC_ROOT)
+staticfiles/
 # local settings éventuels
 *local_settings.py
 
@@ -53,7 +54,10 @@ repo.git.bfg-report/
 .cache_ggshield/
 .cache_ggshield
 
-# Logs
-shuttrly/logs/user_logs.json
+# Runtime data (logs JSON, index FAISS, dump Redis)
+logs/*.json
+faiss_index.pkl
+*.rdb
+temp_uploads/
 # Hugging Face model cache (CLIP, ~1 GB)
 models_cache/

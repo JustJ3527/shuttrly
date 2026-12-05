@@ -1,5 +1,4 @@
 from rest_framework import generics, status, filters
-from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.pagination import PageNumberPagination
@@ -13,7 +12,7 @@ from datetime import datetime, timedelta
 from photos.models import Photo, Collection, CollectionPhoto
 from .serializers import (
     PhotoSerializer, PhotoListSerializer, PhotoUploadSerializer,
-    CollectionSerializer, CollectionPhotoSerializer, PhotoSearchSerializer
+    CollectionSerializer, CollectionPhotoSerializer
 )
 
 User = get_user_model()

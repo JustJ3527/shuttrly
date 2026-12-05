@@ -5,7 +5,7 @@ Provides consistent error responses with error codes and user-friendly messages
 
 from rest_framework import status
 from rest_framework.response import Response
-from typing import Dict, Any, Optional, Union
+from typing import Dict, Any, Optional
 from django.core.exceptions import ValidationError
 
 

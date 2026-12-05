@@ -1,7 +1,6 @@
 """User API serializers for data validation and transformation"""
 
 # Standard library imports
-from datetime import datetime
 
 # Third party imports
 from rest_framework import serializers
@@ -92,21 +91,9 @@ class LoginSerializer(serializers.Serializer):
     remember_device = serializers.BooleanField(default=False)
 
 
-class EmailVerificationSerializer(serializers.Serializer):
-    """Email verification code validation"""
-    code = serializers.CharField(max_length=6, min_length=6)
-
-
 class ResendCodeSerializer(serializers.Serializer):
     """Resend verification code validation"""
     email = serializers.EmailField()
-
-
-class TokenResponseSerializer(serializers.Serializer):
-    """Token response serializer"""
-    access = serializers.CharField(max_length=255)
-    refresh = serializers.CharField(max_length=255)
-    user = UserSerializer()
 
 
 # ===============================

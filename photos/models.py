@@ -9,7 +9,6 @@ import rawpy
 from io import BytesIO
 import numpy as np
 from django.contrib.postgres.fields import ArrayField
-from pillow_heif import register_heif_opener
 
 
 COLLECTION_TYPES = [

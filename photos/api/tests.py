@@ -5,9 +5,6 @@ from rest_framework.test import APITestCase, APIClient
 from rest_framework import status
 from photos.models import Photo, Collection
 from photos.api.serializers import PhotoSerializer, PhotoListSerializer
-import tempfile
-import os
-from PIL import Image
 
 User = get_user_model()
 

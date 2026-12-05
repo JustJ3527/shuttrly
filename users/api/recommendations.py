@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.contrib.auth import get_user_model
 from users.utilsFolder.recommendations import get_recommendations_for_display, get_user_recommendations_cached
-from users.tasks import calculate_user_recommendations_task, update_recommendation_cache
+from users.tasks import calculate_user_recommendations_task
 import logging
 
 logger = logging.getLogger(__name__)

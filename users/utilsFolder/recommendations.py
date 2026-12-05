@@ -596,7 +596,7 @@ def build_user_recommendations_with_boosts(top_k=10, friend_boost=1.2, following
     Returns:
         list: List of recommended users with scores
     """
-    from datetime import datetime, timedelta
+    from datetime import datetime
     
     users = list(User.objects.filter(is_active=True, is_anonymized=False).order_by('-date_joined'))
 
@@ -964,67 +964,6 @@ def _get_recent_activity_score(user):
     
     # Normalize to 0-1 range (cap at 100 weighted points)
     return min(1.0, total_weighted_score / 100.0)
-
-
-def calculate_user_photo_similarity_cached(user1, user2):
-    """
-    Calculate photo similarity between two users with caching.
-    
-    Args:
-        user1: First user object
-        user2: Second user object
-    
-    Returns:
-        float: Photo similarity score between 0 and 1
-    """
-    try:
-        # Check if photo similarity is globally enabled
-        from django.core.cache import cache
-        is_enabled = cache.get('photo_similarity_enabled', True)
-        if not is_enabled:
-            return 0.0
-            
-        # Create cache key
-        cache_key = f"photo_similarity_{min(user1.id, user2.id)}_{max(user1.id, user2.id)}"
-        
-        # Check cache first
-        cached_score = cache.get(cache_key)
-        if cached_score is not None:
-            return cached_score
-        
-        # Quick check if users have photos with embeddings before heavy calculation
-        try:
-            from photos.models import Photo
-            user1_has_embeddings = Photo.objects.filter(
-                user=user1, 
-                embedding__isnull=False
-            ).exists()
-            user2_has_embeddings = Photo.objects.filter(
-                user=user2, 
-                embedding__isnull=False
-            ).exists()
-            
-            if not user1_has_embeddings or not user2_has_embeddings:
-                # Cache the zero result to avoid repeated checks
-                cache.set(cache_key, 0.0, 3600)
-                return 0.0
-                
-        except Exception as check_error:
-            print(f"⚠️ Error checking embeddings existence: {check_error}")
-            cache.set(cache_key, 0.0, 3600)
-            return 0.0
-        
-        # Calculate similarity if not cached and users have embeddings
-        similarity = calculate_user_photo_similarity(user1, user2)
-        
-        # Cache for 1 hour
-        cache.set(cache_key, similarity, 3600)
-        
-        return similarity
-        
-    except Exception as e:
-        print(f"⚠️ Error in cached photo similarity calculation: {e}")
-        return 0.0
 
 
 def get_user_recommendations_with_enhanced_boosts(user_id, top_k=10):

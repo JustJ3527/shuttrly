@@ -12,7 +12,6 @@ Utility functions for user-related operations including:
 import base64
 import hashlib
 import io
-import os
 import random
 import string
 import uuid
@@ -28,7 +27,7 @@ from user_agents import parse
 # === Django Imports ===
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import authenticate, get_backends, get_user_model, login
+from django.contrib.auth import authenticate, get_backends, login
 from django.core.mail import EmailMultiAlternatives, send_mail
 from django.db.models import Q
 from django.http import HttpResponseRedirect
@@ -47,7 +46,6 @@ from .forms import LoginForm, Email2FAForm, TOTP2FAForm, Choose2FAMethodForm
 from .constants import (
     EMAIL_CODE_RESEND_DELAY_SECONDS,
     EMAIL_CODE_EXPIRY_SECONDS,
-    MAX_2FA_ATTEMPTS,
 )
 
 # === Logger Setup ===
@@ -106,25 +104,6 @@ def schedule_profile_picture_deletion(file_path, seconds=None):
 
     except Exception as e:
         logger.error(f"Error scheduling deletion for {file_path}: {str(e)}")
-
-
-def is_file_still_in_use(file_path):
-    """
-    Check if the given file is still used as a profile picture by any user.
-    Returns True if still in use, else False.
-    """
-    try:
-        User = get_user_model()
-        users_using_file = User.objects.filter(profile_picture=file_path)
-        if users_using_file.exists():
-            usernames = list(users_using_file.values_list("username", flat=True))
-            logger.warning(f'File {file_path} still in use by: {", ".join(usernames)}')
-            return True
-        return False
-    except Exception as e:
-        logger.error(f"Error checking if file is in use {file_path}: {str(e)}")
-        # Return True as a safety fallback
-        return True
 
 
 # =============================================================================
@@ -702,34 +681,6 @@ def get_user_from_session(request):
     return None
 
 
-def initialize_2fa_session_data(request, user, code):
-    """
-    Initialize session data for 2FA process, similar to registration.
-
-    This function sets up the session with verification code and metadata
-    needed for the 2FA verification step.
-
-    Args:
-        request: HTTP request object
-        user: User object
-        code: Verification code to store in session
-
-    Returns:
-        dict: Updated session data
-    """
-    session_data = request.session.get("login_data", {})
-    session_data.update(
-        {
-            "email": user.email,
-            "verification_code": code,
-            "code_sent_at": timezone.now().isoformat(),
-            "code_attempts": 0,
-        }
-    )
-    request.session["login_data"] = session_data
-    return session_data
-
-
 def initialize_login_session_data(request, user, code=None):
     """
     Initialize session data for login process.
@@ -1038,24 +989,6 @@ def _handle_totp_2fa_verification(request, user):
         return False, user, "Invalid TOTP code"
 
 
-def handle_login_resend_code(request, user):
-    """
-    Handle resend code request for login 2FA.
-
-    This function allows users to request a new verification code
-    if the previous one expired or was lost.
-
-    Args:
-        request: HTTP request object
-        user: User object
-
-    Returns:
-        tuple: (success: bool, message: str)
-    """
-    session_data = request.session.get("login_data", {})
-    return handle_resend_code_request(request, session_data, user, "email")
-
-
 # =============================================================================
 # SESSION MANAGEMENT AND UTILITIES
 # =============================================================================
@@ -1081,21 +1014,6 @@ def get_login_step_progress(step):
         "totp_2fa": 100,  # Step 3b: TOTP 2FA
     }
     return step_progress.get(step, 0)
-
-
-def cleanup_login_session(request):
-    """
-    Clean up login session data.
-
-    This function removes all temporary session data used during
-    the login process to prevent memory leaks and security issues.
-
-    Args:
-        request: HTTP request object
-    """
-    request.session.pop("login_data", None)
-    request.session.pop("remember_device", None)
-    request.session.pop("pre_2fa_user_id", None)
 
 
 def handle_resend_code_request(request, session_data, user, email_field="email"):
@@ -1197,25 +1115,6 @@ def _calculate_time_until_resend(session_data):
         return 0
     except CustomUser.DoesNotExist:
         return 0
-
-
-def add_form_error_with_message(form, field, message):
-    """
-    Add error to form and also add a message for display.
-
-    This utility function ensures that both form validation errors
-    and user-friendly messages are displayed to the user.
-
-    Args:
-        form: Django form object
-        field: Field name to add error to
-        message: Error message to display
-
-    Returns:
-        form: Updated form object with error
-    """
-    form.add_error(field, message)
-    return form
 
 
 # =============================================================================

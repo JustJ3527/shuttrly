@@ -4,7 +4,6 @@ import logging
 from typing import Tuple, Dict, Any
 
 # === Third-Party Imports ===
-from django.utils import timezone
 
 # === Django Imports ===
 from django.contrib.auth import get_user_model

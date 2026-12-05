@@ -278,65 +278,6 @@ def log_photo_delete_json(
     )
 
 
-def log_photo_edit_json(
-    user,
-    photo,
-    request=None,
-    changes=None,
-    extra_info=None,
-):
-    """
-    Log photo editing.
-
-    Args:
-        user: User editing the photo
-        photo: Photo object that was edited
-        request: Django request object
-        changes: Dict describing what was changed
-        extra_info: Additional information dict
-    """
-    extra_info = extra_info or {}
-    if changes:
-        extra_info["changes"] = changes
-
-    log_photo_action_json(
-        user=user,
-        action="photo_edit",
-        photo=photo,
-        request=request,
-        extra_info=extra_info,
-    )
-
-
-def log_photo_view_json(
-    user,
-    photo,
-    request=None,
-    view_type="detail",  # detail, gallery, public_gallery
-    extra_info=None,
-):
-    """
-    Log photo viewing.
-
-    Args:
-        user: User viewing the photo
-        photo: Photo object being viewed
-        request: Django request object
-        view_type: Type of view (detail, gallery, public_gallery)
-        extra_info: Additional information dict
-    """
-    extra_info = extra_info or {}
-    extra_info["view_type"] = view_type
-
-    log_photo_action_json(
-        user=user,
-        action="photo_view",
-        photo=photo,
-        request=request,
-        extra_info=extra_info,
-    )
-
-
 def log_photo_bulk_action_json(
     user,
     action,

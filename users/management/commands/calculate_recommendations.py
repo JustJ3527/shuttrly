@@ -1,7 +1,7 @@
 # users/management/commands/calculate_recommendations.py
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
-from users.utilsFolder.recommendations import build_user_recommendations, get_recommendations_for_display
+from users.utilsFolder.recommendations import build_user_recommendations
 from users.models import UserRecommendation
 import logging
 

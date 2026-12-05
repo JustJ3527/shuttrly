@@ -8,7 +8,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib import messages
 from django.http import JsonResponse, Http404
 from django.core.paginator import Paginator
-from django.db.models import Q, Count, F
+from django.db.models import Q, F
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt
 from django.views.generic import (
@@ -18,7 +18,7 @@ from django.views.generic import (
     UpdateView,
     DeleteView,
 )
-from django.urls import reverse_lazy, reverse
+from django.urls import reverse_lazy
 from django.core.exceptions import ValidationError
 
 from .models import Post, PostLike, PostSave, PostComment

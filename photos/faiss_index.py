@@ -383,21 +383,6 @@ def remove_from_faiss_index(photo_id: int) -> bool:
     return faiss_index.remove_from_index(photo_id)
 
 
-def search_similar_photos_faiss(embedding: List[float], k: int = 10, exclude_photo_id: Optional[int] = None) -> List[Tuple[int, float]]:
-    """
-    Search for similar photos using FAISS.
-    
-    Args:
-        embedding: Query embedding vector
-        k: Number of similar photos to return
-        exclude_photo_id: Photo ID to exclude from results
-        
-    Returns:
-        List[Tuple[int, float]]: List of (photo_id, similarity_score) tuples
-    """
-    return faiss_index.search_similar(embedding, k, exclude_photo_id)
-
-
 def get_faiss_stats() -> Dict[str, Any]:
     """
     Get FAISS index statistics.

@@ -1,14 +1,12 @@
 # users/tasks.py - Celery tasks for user recommendations
 from celery import shared_task
 from django.core.cache import cache
-from django.db import transaction
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 from users.utilsFolder.recommendations import build_user_recommendations_for_user, get_user_recommendations_cached, build_user_recommendations
 from .models import UserRecommendation
 import logging
 import random
-from datetime import timedelta
 
 logger = logging.getLogger(__name__)
 User = get_user_model()
@@ -65,25 +63,6 @@ def calculate_user_recommendations_task(self, user_id=None, force_recalculate=Fa
             'message': f'Failed to calculate recommendations: {str(exc)}'
         }
 
-@shared_task
-def cleanup_old_recommendations():
-    """Clean up old recommendation entries to prevent database bloat"""
-    try:
-        from django.utils import timezone
-        from datetime import timedelta
-        
-        # Delete recommendations older than 30 days
-        cutoff_date = timezone.now() - timedelta(days=30)
-        deleted_count = UserRecommendation.objects.filter(
-            created_at__lt=cutoff_date
-        ).delete()[0]
-        
-        logger.info(f"Cleaned up {deleted_count} old recommendations")
-        return {'status': 'success', 'deleted_count': deleted_count}
-        
-    except Exception as exc:
-        logger.error(f"Error cleaning up old recommendations: {exc}")
-        return {'status': 'error', 'message': str(exc)}
 
 @shared_task
 def update_recommendation_cache():
@@ -189,90 +168,6 @@ def _calculate_single_user_recommendations(user, top_k=10):
     except Exception as exc:
         logger.error(f"Error calculating single user recommendations: {exc}")
         return []
-
-
-@shared_task
-def build_enhanced_recommendations_task():
-    """
-    Celery task to build user recommendations with enhanced boosts including photo similarity.
-    
-    This task uses the new build_user_recommendations_with_boosts function that includes:
-    - Photo similarity boost
-    - New account boost
-    - Activity boost
-    - Recent activity boost
-    """
-    try:
-        from .utilsFolder.recommendations import build_user_recommendations_with_boosts, User
-        
-        print("🚀 Starting enhanced recommendations build with photo similarity...")
-        
-        # Build recommendations with enhanced boosts
-        recommendations = build_user_recommendations_with_boosts(
-            top_k=10,
-            friend_boost=1.2,
-            following_boost=1.1,
-            public_boost=0.8,
-            follower_boost=0.5,
-            photo_similarity_boost=1.1,
-            new_account_boost=0.7
-        )
-        
-        print(f"✅ Enhanced recommendations build completed. Generated {len(recommendations)} recommendations")
-        
-        return {
-            'status': 'success',
-            'message': f'Enhanced recommendations built successfully',
-            'recommendations_count': len(recommendations)
-        }
-        
-    except Exception as exc:
-        print(f"❌ Error building enhanced recommendations: {exc}")
-        import traceback
-        traceback.print_exc()
-        return {
-            'status': 'error', 
-            'message': str(exc),
-            'recommendations_count': 0
-        }
-
-
-@shared_task
-def build_enhanced_recommendations_for_user_task(user_id):
-    """
-    Celery task to build enhanced recommendations for a specific user.
-    
-    Args:
-        user_id: ID of the user to build recommendations for
-    """
-    try:
-        from .utilsFolder.recommendations import get_user_recommendations_with_enhanced_boosts
-        
-        print(f"🚀 Building enhanced recommendations for user {user_id}...")
-        
-        # Get recommendations with enhanced boosts
-        recommendations = get_user_recommendations_with_enhanced_boosts(user_id, top_k=10)
-        
-        print(f"✅ Enhanced recommendations for user {user_id} completed. Generated {len(recommendations)} recommendations")
-        
-        return {
-            'status': 'success',
-            'message': f'Enhanced recommendations built for user {user_id}',
-            'user_id': user_id,
-            'recommendations_count': len(recommendations),
-            'recommendations': recommendations[:5]  # Return top 5 for logging
-        }
-        
-    except Exception as exc:
-        print(f"❌ Error building enhanced recommendations for user {user_id}: {exc}")
-        import traceback
-        traceback.print_exc()
-        return {
-            'status': 'error', 
-            'message': str(exc),
-            'user_id': user_id,
-            'recommendations_count': 0
-        }
 
 
 @shared_task(bind=True)

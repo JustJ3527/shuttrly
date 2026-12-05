@@ -1,7 +1,7 @@
 # users/management/commands/setup_recommendations.py
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
-from users.tasks import calculate_user_recommendations_task, cleanup_old_recommendations, update_recommendation_cache
+from users.tasks import calculate_user_recommendations_task
 from django_celery_beat.models import PeriodicTask, IntervalSchedule
 import logging
 

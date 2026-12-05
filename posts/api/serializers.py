@@ -3,7 +3,7 @@ Serializers for posts API
 """
 
 from rest_framework import serializers
-from posts.models import Post, PostLike, PostComment
+from posts.models import Post
 from django.contrib.auth import get_user_model
 
 User = get_user_model()

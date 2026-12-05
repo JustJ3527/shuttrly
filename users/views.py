@@ -2712,7 +2712,6 @@ def public_user_profile_view(request, username):
         if can_see_full_profile:
             try:
                 from posts.models import Post
-                from photos.models import Photo, Collection
                 user_posts = Post.objects.filter(
                     author=user,
                     visibility='public'

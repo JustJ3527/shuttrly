@@ -4,7 +4,6 @@ import uuid
 
 # Third party imports
 from django.contrib.auth import authenticate
-from django.core.exceptions import ValidationError
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes, authentication_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -15,12 +14,11 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 
 # Local imports
 from users.models import CustomUser
-from users.validators import UsernameValidator
 from users.utils import (
     generate_email_code, send_verification_email,
     get_client_ip, get_user_agent, get_location_from_ip,
     send_2FA_email, verify_totp, is_trusted_device,
-    initialize_login_session_data, login_success, calculate_age
+    initialize_login_session_data, calculate_age
 )
 from users.constants import EMAIL_CODE_RESEND_DELAY_SECONDS, EMAIL_CODE_EXPIRY_SECONDS
 from logs.utils import log_user_action_json
@@ -31,7 +29,7 @@ from users.api.serializers import (
     UserSerializer, TwoFAMethodChoiceSerializer, Email2FASerializer, TOTP2FASerializer,
     ProfileUpdateSerializer, create_tokens_for_user
 )
-from users.api.errors import AuthErrorResponse, handle_authentication_error
+from users.api.errors import AuthErrorResponse
 
 # ===============================
 # REGISTRATION API VIEWS

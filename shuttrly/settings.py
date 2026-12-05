@@ -86,7 +86,6 @@ MIDDLEWARE = [
     "users.middleware.LoginCachePreventionMiddleware",  # Prevent caching on login pages
     # API
     "corsheaders.middleware.CorsMiddleware", # Cross-Origin Resource Sharing
-    "django.middleware.common.CommonMiddleware", # Common middleware for handling common requests
 ]
 
 AUTHENTICATION_BACKENDS = [

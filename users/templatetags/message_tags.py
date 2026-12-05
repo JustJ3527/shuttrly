@@ -43,12 +43,3 @@ def display_messages_with_auto_clear(context):
     return mark_safe("".join(message_html))
 
 
-@register.simple_tag(takes_context=True)
-def clear_messages(context):
-    """
-    Clear all Django messages from the session.
-    This can be used to manually clear messages if needed.
-    """
-    if hasattr(context["request"], "_messages"):
-        context["request"]._messages._queued_messages = []
-    return ""

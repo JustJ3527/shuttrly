@@ -1,14 +1,10 @@
 # === Django Imports ===
 from django import forms
 from django.contrib.auth.forms import (
-    UserCreationForm,
-    UserChangeForm,
     PasswordResetForm as DjangoPasswordResetForm,
     SetPasswordForm as DjangoSetPasswordForm,
 )
-from django.contrib.auth import authenticate
 from django.core.exceptions import ValidationError
-from django.utils.translation import gettext_lazy as _
 
 # === Project Models ===
 from .models import CustomUser
@@ -27,77 +23,6 @@ class RegisterStep1Form(forms.Form):
                 "class": "form-control",
                 "placeholder": "Enter your email address",
                 "type": "email",
-            }
-        ),
-    )
-
-
-class RegisterStep2Form(forms.Form):
-    first_name = forms.CharField(
-        label="First name",
-        widget=forms.TextInput(
-            attrs={"class": "form-control", "placeholder": "Your first name"}
-        ),
-    )
-    last_name = forms.CharField(
-        label="Last name",
-        widget=forms.TextInput(
-            attrs={"class": "form-control", "placeholder": "Your last name"}
-        ),
-    )
-    date_of_birth = forms.DateField(
-        label="Date of birth",
-        widget=forms.DateInput(
-            attrs={
-                "class": "form-control",
-                "placeholder": "YYYY-MM-DD",
-                "type": "date",
-            }
-        ),
-    )
-
-
-class RegisterStep3Form(forms.Form):
-    bio = forms.CharField(
-        label="Biography",
-        widget=forms.Textarea(
-            attrs={
-                "class": "form-control",
-                "placeholder": "Tell us a bit about yourself...",
-                "rows": 4,
-            }
-        ),
-        required=False,
-    )
-    is_private = forms.BooleanField(
-        label="Private account",
-        widget=forms.CheckboxInput(
-            attrs={"class": "form-check-input", "id": "isPrivateCheckbox"}
-        ),
-        required=False,
-    )
-    profile_picture = forms.ImageField(
-        label="Profile picture",
-        widget=forms.FileInput(attrs={"class": "form-control", "accept": "image/*"}),
-        required=False,
-    )
-    password1 = forms.CharField(
-        label="Password",
-        widget=forms.PasswordInput(
-            attrs={
-                "class": "form-control",
-                "placeholder": "Enter a password",
-                "autocomplete": "new-password",
-            }
-        ),
-    )
-    password2 = forms.CharField(
-        label="Confirm password",
-        widget=forms.PasswordInput(
-            attrs={
-                "class": "form-control",
-                "placeholder": "Confirm your password",
-                "autocomplete": "new-password-confirm",
             }
         ),
     )
@@ -1187,8 +1112,6 @@ class AdvancedSecurityForm(forms.Form):
 
     # This form will be used to display security information
     # and manage active sessions
-    pass
-
 
 
 class BannerForm(forms.ModelForm):

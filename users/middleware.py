@@ -1,8 +1,5 @@
 # users/middleware.py
 
-from django.utils import timezone
-from datetime import timedelta
-from django.contrib import messages
 
 
 class OnlineStatusMiddleware:

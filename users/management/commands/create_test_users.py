@@ -8,7 +8,6 @@ Usage:
 """
 
 import random
-import string
 from datetime import date, timedelta
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction

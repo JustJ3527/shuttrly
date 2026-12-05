@@ -8,11 +8,21 @@ def convert_jsonb_to_array(apps, schema_editor):
     """Convert JSONB embedding data to ArrayField format"""
     if schema_editor.connection.vendor != 'postgresql':
         return
-    
+
     with schema_editor.connection.cursor() as cursor:
+        # On a fresh database, 0009 already creates the column as an array:
+        # only convert when the column is still JSONB.
+        cursor.execute("""
+            SELECT data_type FROM information_schema.columns
+            WHERE table_name = 'photos_photo' AND column_name = 'embedding';
+        """)
+        row = cursor.fetchone()
+        if not row or row[0] != 'jsonb':
+            return
+
         # First, create a temporary column
         cursor.execute("""
-            ALTER TABLE photos_photo 
+            ALTER TABLE photos_photo
             ADD COLUMN embedding_temp double precision[512];
         """)
         
